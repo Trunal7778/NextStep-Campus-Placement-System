@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); padding: 20px; border-radius: 10px 10px 0 0; color: white;">
+                <h4 class="mb-0 fw-bold">✏️ Edit Company Profile</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    
+                    <!-- Company Information Section -->
+                    <h5 class="mb-3"><i class="fa-solid fa-building"></i> Company Information</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-12">
+                            <label class="form-label">Company Name *</label>
+                            <input name="company_name" class="form-control" value="{{ company.company_name or '' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Company Type *</label>
+                            <select name="company_type" class="form-select" required>
+                                <option value="">Select Type</option>
+                                <option value="Product" {% if company.company_type == 'Product' %}selected{% endif %}>Product</option>
+                                <option value="Services" {% if company.company_type == 'Services' %}selected{% endif %}>Services</option>
+                                <option value="Startup" {% if company.company_type == 'Startup' %}selected{% endif %}>Startup</option>
+                                <option value="Consulting" {% if company.company_type == 'Consulting' %}selected{% endif %}>Consulting</option>
+                                <option value="Other" {% if company.company_type == 'Other' %}selected{% endif %}>Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Industry *</label>
+                            <select name="industry" class="form-select" required>
+                                <option value="">Select Industry</option>
+                                <option value="IT" {% if company.industry == 'IT' %}selected{% endif %}>IT/Software</option>
+                                <option value="Finance" {% if company.industry == 'Finance' %}selected{% endif %}>Finance</option>
+                                <option value="Healthcare" {% if company.industry == 'Healthcare' %}selected{% endif %}>Healthcare</option>
+                                <option value="E-commerce" {% if company.industry == 'E-commerce' %}selected{% endif %}>E-commerce</option>
+                                <option value="Manufacturing" {% if company.industry == 'Manufacturing' %}selected{% endif %}>Manufacturing</option>
+                                <option value="Other" {% if company.industry == 'Other' %}selected{% endif %}>Other</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Website</label>
+                            <input name="website" type="url" class="form-control" value="{{ company.website or '' }}" placeholder="https://www.example.com">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Company Description</label>
+                            <textarea name="description" class="form-control" rows="3">{{ company.description or '' }}</textarea>
+                        </div>
+                    </div>
+
+                    <!-- Address Section -->
+                    <h5 class="mb-3 mt-4"><i class="fa-solid fa-map-marker-alt"></i> Headquarters Address</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-12">
+                            <label class="form-label">Street Address *</label>
+                            <input name="street_address" class="form-control" value="{{ company.street_address or '' }}" placeholder="123 Business Park, Tech Street" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">City *</label>
+                            <input name="city" class="form-control" value="{{ company.city or '' }}" placeholder="Bangalore" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">State/Region</label>
+                            <input name="hq_state" class="form-control" value="{{ company.hq_state or '' }}" placeholder="Karnataka">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Postal Code *</label>
+                            <input name="postal_code" class="form-control" value="{{ company.postal_code or '' }}" placeholder="560001" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Country *</label>
+                            <input name="country" class="form-control" value="{{ company.country or 'India' }}" placeholder="India" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Default Job Location(s) *</label>
+                            <input name="default_job_location" class="form-control" value="{{ company.default_job_location or '' }}" placeholder="Bangalore, Mumbai" required>
+                        </div>
+                    </div>
+
+                    <!-- Work Model & Contact Section -->
+                    <h5 class="mb-3 mt-4"><i class="fa-solid fa-briefcase"></i> Work Details</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Work Model *</label>
+                            <select name="work_model" class="form-select" required>
+                                <option value="">Select Work Model</option>
+                                <option value="Onsite" {% if company.work_model == 'Onsite' %}selected{% endif %}>Onsite</option>
+                                <option value="Hybrid" {% if company.work_model == 'Hybrid' %}selected{% endif %}>Hybrid</option>
+                                <option value="Remote" {% if company.work_model == 'Remote' %}selected{% endif %}>Remote</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Registration ID (GST/VAT/EIN)</label>
+                            <input name="registration_id" class="form-control" value="{{ company.registration_id or '' }}" placeholder="Your registration number">
+                        </div>
+                    </div>
+
+                    <!-- Contact Information -->
+                    <h5 class="mb-3 mt-4"><i class="fa-solid fa-envelope"></i> Contact Information</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Phone *</label>
+                            <input name="phone" type="tel" class="form-control" value="{{ company.phone or '' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Contact Person Email *</label>
+                            <input name="contact_person_email" type="email" class="form-control" value="{{ company.contact_person_email or '' }}" required>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 justify-content-end mt-4">
+                        <a href="{{ url_for('company.dashboard') }}" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

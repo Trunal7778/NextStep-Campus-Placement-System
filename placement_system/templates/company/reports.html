@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+  <div>
+    <h4 class="mb-0">Company Reports</h4>
+    <p class="text-muted small mb-0">Insights for your company's hiring activity.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-primary btn-sm" href="{{ url_for('company.export_reports_csv') }}">
+      Export CSV
+    </a>
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('company.export_reports_pdf') }}">
+      Export PDF
+    </a>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm p-3 h-100">
+      <p class="text-muted small mb-1">Total Applications</p>
+      <h4 class="fw-bold mb-0">{{ reports.total_applications or 0 }}</h4>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm p-3 h-100">
+      <p class="text-muted small mb-1">Interviews</p>
+      <h4 class="fw-bold mb-0">{{ reports.interviews or 0 }}</h4>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm p-3 h-100">
+      <p class="text-muted small mb-1">Jobs Posted</p>
+      <h4 class="fw-bold mb-0">{{ jobs|length }}</h4>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm p-3 h-100">
+      <p class="text-muted small mb-1">Pipeline Items</p>
+      <h4 class="fw-bold mb-0">{{ reports.pipeline.stages.applied if reports.pipeline and reports.pipeline.stages else 0 }}</h4>
+    </div>
+  </div>
+</div>
+
+{% if jobs|length == 0 or (reports.total_applications or 0) == 0 %}
+<div class="alert alert-info border-0 shadow-sm mb-3">
+  No company report data is available yet. Post a job and collect applications to populate the charts.
+</div>
+{% endif %}
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm p-3">
+      <h6 class="fw-bold">Placed vs Unplaced (Company)</h6>
+      <canvas id="chartPlaced" style="max-height:260px"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm p-3">
+      <h6 class="fw-bold">Applications by Job</h6>
+      <canvas id="chartCompany" style="max-height:260px"></canvas>
+    </div>
+  </div>
+  <div class="col-12">
+    <div class="card border-0 shadow-sm p-3">
+      <h6 class="fw-bold">Applicants by Branch</h6>
+      <canvas id="chartBranch" style="max-height:260px"></canvas>
+    </div>
+  </div>
+</div>
+
+<script nonce="{{ csp_nonce() }}">
+  document.addEventListener('DOMContentLoaded', ()=>{ loadAnalytics('{{ url_for('company.analytics_data') }}'); });
+</script>
+
+{% endblock %}

@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h4 class="mb-0">Companies</h4>
+    <p class="text-muted small mb-0">Approve or review company registrations.</p>
+  </div>
+  <div>
+    <button class="btn btn-sm btn-success me-2" id="bulk-approve-companies" style="display:none;">
+      <i class="fa-solid fa-check-circle me-1"></i>Approve Selected
+    </button>
+    <button class="btn btn-sm btn-danger me-2" id="bulk-reject-companies" style="display:none;">
+      <i class="fa-solid fa-times-circle me-1"></i>Reject Selected
+    </button>
+    <a class="btn btn-sm btn-primary" href="{{ url_for('admin.export_companies') }}">
+      <i class="fa-solid fa-download me-1"></i>Export CSV
+    </a>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    {% if companies %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th width="50">
+                <input type="checkbox" class="form-check-input" id="select-all-companies">
+              </th>
+              <th>Company</th>
+              <th>Email</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in companies %}
+              <tr>
+                <td>
+                  <input type="checkbox" class="form-check-input company-checkbox" data-user-id="{{ c.id }}">
+                </td>
+                <td>{{ c.company_profile.company_name if c.company_profile else c.email }}</td>
+                <td>{{ c.email }}</td>
+                <td>
+                  {% if c.company_profile and c.company_profile.status == 'approved' %}
+                    <span class="badge bg-success">Active</span>
+                  {% else %}
+                    <span class="badge bg-warning">Pending</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.view_company', user_id=c.id) }}">View</a>
+                  {% if not (c.company_profile and c.company_profile.status == 'approved') %}
+                  <form method="POST" action="{{ url_for('admin.approve_company', user_id=c.id) }}" style="display:inline;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    <button class="btn btn-sm btn-success">Approve</button>
+                  </form>
+                  {% endif %}
+                  <form method="POST" action="{{ url_for('admin.reject_company', user_id=c.id) }}" style="display:inline;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    <button class="btn btn-sm btn-outline-danger">Reject</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="text-center py-4"><p class="text-muted">No companies found.</p></div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+// Bulk approval functionality for companies
+document.addEventListener('DOMContentLoaded', function() {
+  const selectAll = document.getElementById('select-all-companies');
+  const checkboxes = document.querySelectorAll('.company-checkbox');
+  const bulkApprove = document.getElementById('bulk-approve-companies');
+  const bulkReject = document.getElementById('bulk-reject-companies');
+  
+  if (selectAll) {
+    selectAll.addEventListener('change', function() {
+      checkboxes.forEach(cb => cb.checked = this.checked);
+      toggleBulkButtons();
+    });
+  }
+  
+  checkboxes.forEach(cb => {
+    cb.addEventListener('change', toggleBulkButtons);
+  });
+  
+  function toggleBulkButtons() {
+    const selected = Array.from(checkboxes).filter(cb => cb.checked);
+    if (selected.length > 0) {
+      bulkApprove.style.display = 'inline-block';
+      bulkReject.style.display = 'inline-block';
+    } else {
+      bulkApprove.style.display = 'none';
+      bulkReject.style.display = 'none';
+    }
+  }
+  
+  if (bulkApprove) {
+    bulkApprove.addEventListener('click', function() {
+      const selected = Array.from(checkboxes)
+        .filter(cb => cb.checked)
+        .map(cb => cb.dataset.userId);
+      
+      if (confirm(`Approve ${selected.length} company(ies)?`)) {
+        fetch('{{ url_for("admin.bulk_approve_companies") }}', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token() }}'
+          },
+          body: JSON.stringify({ user_ids: selected })
+        })
+        .then(r => r.json())
+        .then(data => {
+          if (data.success) {
+            location.reload();
+          } else {
+            alert('Error: ' + (data.message || 'Unknown error'));
+          }
+        })
+        .catch(err => alert('Error: ' + err));
+      }
+    });
+  }
+  
+  if (bulkReject) {
+    bulkReject.addEventListener('click', function() {
+      const selected = Array.from(checkboxes)
+        .filter(cb => cb.checked)
+        .map(cb => cb.dataset.userId);
+      
+      if (confirm(`Reject ${selected.length} company(ies)? This action cannot be undone.`)) {
+        fetch('{{ url_for("admin.bulk_reject_companies") }}', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token() }}'
+          },
+          body: JSON.stringify({ user_ids: selected })
+        })
+        .then(r => r.json())
+        .then(data => {
+          if (data.success) {
+            location.reload();
+          } else {
+            alert('Error: ' + (data.message || 'Unknown error'));
+          }
+        })
+        .catch(err => alert('Error: ' + err));
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary text-white text-center py-4">
+                    <h3 class="mb-1"><i class="fa-solid fa-bullseye"></i> Skill Verification Quiz</h3>
+                    <h5 class="fw-light">{{ skill.name }}</h5>
+                </div>
+                <div class="card-body p-5">
+                    <div class="alert alert-info border-0 shadow-sm mb-4">
+                        <h5 class="alert-heading">
+                            <i class="fa-solid fa-info-circle"></i> Important Information
+                        </h5>
+                        <p class="mb-0">To ensure the quality of your skills profile, all technical skills must be verified through a quiz before being added.</p>
+                    </div>
+
+                    <h5 class="mb-3"><i class="fa-solid fa-clipboard-check"></i> Quiz Details:</h5>
+                    <ul class="list-unstyled ms-3">
+                        <li class="mb-2"><i class="fa-solid fa-check-circle text-success"></i> <strong>Total Questions:</strong> 10 Multiple Choice Questions (MCQ)</li>
+                        <li class="mb-2"><i class="fa-solid fa-check-circle text-success"></i> <strong>Question Type:</strong> Specific to {{ skill.name }}</li>
+                        <li class="mb-2"><i class="fa-solid fa-check-circle text-success"></i> <strong>Time Limit:</strong> No time limit - take your time</li>
+                        <li class="mb-2"><i class="fa-solid fa-check-circle text-success"></i> <strong>Format:</strong> One correct answer per question</li>
+                    </ul>
+
+                    <h5 class="mt-4 mb-3"><i class="fa-solid fa-check-circle"></i> Passing Criteria:</h5>
+                    <div class="alert alert-warning border-0 shadow-sm mb-4">
+                        <div class="d-flex align-items-center">
+                            <div class="me-3">
+                                <i class="fa-solid fa-trophy text-warning" style="font-size: 2rem;"></i>
+                            </div>
+                            <div>
+                                <p class="mb-1"><strong>Minimum Score Required:</strong> 5 out of 10 (50%)</p>
+                                <p class="mb-0 small">You must answer at least 5 questions correctly to pass the quiz.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h5 class="mb-3"><i class="fa-solid fa-map-pin"></i> Quiz Rules:</h5>
+                    <ul class="list-unstyled ms-3">
+                        <li class="mb-2"><i class="fa-solid fa-check-circle text-primary"></i> All 10 questions must be answered</li>
+                        <li class="mb-2"><i class="fa-solid fa-check-circle text-primary"></i> Each question has only one correct answer</li>
+                        <li class="mb-2"><i class="fa-solid fa-check-circle text-primary"></i> Questions are randomly selected from our question bank</li>
+                        <li class="mb-2"><i class="fa-solid fa-check-circle text-primary"></i> If you fail, you can retake the quiz</li>
+                        <li class="mb-2"><i class="fa-solid fa-check-circle text-primary"></i> Passing the quiz adds a "Verified" badge to your skill</li>
+                    </ul>
+
+                    <h5 class="mt-4 mb-3"><i class="fa-solid fa-medal"></i> What Happens After:</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="card bg-success bg-opacity-10 border-success">
+                                <div class="card-body text-center">
+                                    <i class="fa-solid fa-check-circle text-success" style="font-size: 2.5rem;"></i>
+                                    <h6 class="mt-2 text-success">If You Pass</h6>
+                                    <p class="small mb-0">Your skill will be added with a "Quiz Verified" badge visible to companies</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="card bg-danger bg-opacity-10 border-danger">
+                                <div class="card-body text-center">
+                                    <i class="fa-solid fa-times-circle text-danger" style="font-size: 2.5rem;"></i>
+                                    <h6 class="mt-2 text-danger">If You Don't Pass</h6>
+                                    <p class="small mb-0">You can retake the quiz anytime. Study more and try again!</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-light border shadow-sm mt-4 mb-4">
+                        <p class="mb-0 text-center">
+                            <i class="fa-solid fa-lightbulb text-warning"></i>
+                            <strong>Tip:</strong> Make sure you're confident with {{ skill.name }} before starting the quiz!
+                        </p>
+                    </div>
+
+                    <div class="d-grid gap-3 d-md-flex justify-content-md-center mt-5">
+                        <form method="POST" action="{{ url_for('student.cancel_skill_quiz') }}" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                            <button type="submit" class="btn btn-outline-secondary btn-lg px-5">
+                                <i class="fa-solid fa-times-circle"></i> Cancel Quiz
+                            </button>
+                        </form>
+                        <a href="{{ url_for('student.start_skill_quiz', skill_name=skill.name) }}" class="btn btn-primary btn-lg px-5">
+                            <i class="fa-solid fa-play-circle"></i> Start Quiz
+                        </a>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <small class="text-muted">
+                            By starting the quiz, you confirm that you understand the rules and requirements.
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bi {
+        vertical-align: middle;
+    }
+    .card {
+        border-radius: 15px;
+    }
+    .alert {
+        border-radius: 10px;
+    }
+    .btn-lg {
+        font-size: 1.1rem;
+        padding: 12px 40px;
+        border-radius: 50px;
+    }
+</style>
+{% endblock %}

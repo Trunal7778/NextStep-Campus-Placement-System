@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Dictionary - Placement System (A4 Format - 1 Table Per Page)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.3;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+        
+        @page {
+            size: A4;
+            margin: 10mm 12mm;
+        }
+        
+        @media print {
+            body { background-color: white; margin: 0; padding: 0; }
+            .page { margin: 0; padding: 0; box-shadow: none; page-break-after: always; }
+        }
+        
+        .page {
+            width: 210mm;
+            height: 297mm;
+            margin: 3mm auto;
+            padding: 10mm 12mm;
+            background-color: white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .title-page {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .title-page h1 {
+            font-size: 32px;
+            color: #1a5490;
+            margin-bottom: 15px;
+        }
+        
+        .title-page h2 {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .title-page p {
+            font-size: 12px;
+            color: #666;
+            margin: 8px 0;
+        }
+        
+        .subtitle {
+            font-size: 14px;
+            color: #1a5490;
+            margin-top: 25px;
+            font-weight: bold;
+        }
+        
+        .content-page {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        
+        .page-header {
+            text-align: center;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid #1a5490;
+        }
+        
+        .page-header h2 {
+            font-size: 12px;
+            color: #1a5490;
+            margin-bottom: 2px;
+            font-weight: bold;
+        }
+        
+        .page-number {
+            text-align: center;
+            padding-top: 8px;
+            font-size: 8px;
+            color: #999;
+            border-top: 1px solid #ddd;
+            margin-top: auto;
+        }
+        
+        .table-section {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 7.5px;
+            flex-shrink: 1;
+        }
+        
+        table thead {
+            background-color: #e8f0f7;
+        }
+        
+        table th {
+            border: 0.5px solid #1a5490;
+            padding: 3px 2px;
+            text-align: left;
+            font-weight: bold;
+            color: #1a5490;
+            word-wrap: break-word;
+        }
+        
+        table td {
+            border: 0.5px solid #ddd;
+            padding: 2px 1.5px;
+            word-wrap: break-word;
+            vertical-align: top;
+        }
+        
+        table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .type-col {
+            width: 11%;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .size-col {
+            width: 7%;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .constraint-col {
+            width: 24%;
+            font-size: 7px;
+        }
+        
+        .desc-col {
+            width: 35%;
+            font-size: 7px;
+        }
+        
+        .pk {
+            background-color: #fff3cd;
+        }
+        
+        .fk {
+            background-color: #d1ecf1;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Title Page -->
+<div class="page title-page">
+    <h1>DATA DICTIONARY</h1>
+    <h2>College Placement Management System</h2>
+    <div class="subtitle">Database Schema Documentation</div>
+    <p style="margin-top: 40px; color: #666;">Version 2.0.0</p>
+    <p>A4 Format - One Table Per Page</p>
+    <p style="margin-top: 40px; font-size: 11px;">This document provides comprehensive information about all database tables,<br/>their columns, data types, constraints, and descriptions.</p>
+    <p style="margin-top: 30px; font-size: 10px; color: #999;">Generated: 2026 | Total Tables: 21</p>
+</div>
+
+<!-- Page 2: user table -->
+<div class="page content-page">
+    <div class="page-header">
+        <h2>user</h2>
+    </div>
+    
+    <div class="table-section">
+        <table>
+            <thead>
+                <tr>
+                    <th>Field Name</th>
+                    <th class="type-col">Data Type</th>
+                    <th class="size-col">Size</th>
+                    <th class="constraint-col">Constraints</th>
+                    <th class="desc-col">Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="pk"><td>id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">PRIMARY KEY, AUTO_INCREMENT</td><td class="desc-col">User unique identifier</td></tr>
+                <tr><td>name</td><td class="type-col">VARCHAR</td><td class="size-col">120</td><td class="constraint-col">NOT NULL, INDEX</td><td class="desc-col">Full name of user</td></tr>
+                <tr><td>email</td><td class="type-col">VARCHAR</td><td class="size-col">255</td><td class="constraint-col">NOT NULL, UNIQUE, INDEX</td><td class="desc-col">Email address for login</td></tr>
+                <tr><td>password_hash</td><td class="type-col">VARCHAR</td><td class="size-col">255</td><td class="constraint-col">NOT NULL</td><td class="desc-col">Hashed password (PBKDF2+SHA256)</td></tr>
+                <tr><td>role</td><td class="type-col">VARCHAR</td><td class="size-col">20</td><td class="constraint-col">NOT NULL, INDEX</td><td class="desc-col">User role: admin, student, company</td></tr>
+                <tr><td>approved</td><td class="type-col">BOOLEAN</td><td class="size-col">-</td><td class="constraint-col">DEFAULT FALSE, INDEX</td><td class="desc-col">Admin approval status</td></tr>
+                <tr><td>is_active</td><td class="type-col">BOOLEAN</td><td class="size-col">-</td><td class="constraint-col">DEFAULT TRUE, INDEX</td><td class="desc-col">Account active/blocked status</td></tr>
+                <tr><td>reset_token</td><td class="type-col">VARCHAR</td><td class="size-col">100</td><td class="constraint-col">NULL, INDEX</td><td class="desc-col">Password reset token</td></tr>
+                <tr><td>reset_token_expiry</td><td class="type-col">DATETIME</td><td class="size-col">-</td><td class="constraint-col">NULL</td><td class="desc-col">Password reset token expiry time</td></tr>
+                <tr><td>must_change_password</td><td class="type-col">BOOLEAN</td><td class="size-col">-</td><td class="constraint-col">DEFAULT FALSE</td><td class="desc-col">Force password change on first login</td></tr>
+                <tr><td>last_activity_at</td><td class="type-col">DATETIME</td><td class="size-col">-</td><td class="constraint-col">DEFAULT CURRENT_TIMESTAMP</td><td class="desc-col">Last login/activity timestamp</td></tr>
+                <tr><td>created_at</td><td class="type-col">DATETIME</td><td class="size-col">-</td><td class="constraint-col">NOT NULL, DEFAULT CURRENT_TIMESTAMP</td><td class="desc-col">Account creation timestamp</td></tr>
+                <tr><td>updated_at</td><td class="type-col">DATETIME</td><td class="size-col">-</td><td class="constraint-col">DEFAULT CURRENT_TIMESTAMP ON UPDATE</td><td class="desc-col">Last update timestamp</td></tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="page-number">Page 2 of 23</div>
+</div>
+
+<!-- Page 3: student_info table -->
+<div class="page content-page">
+    <div class="page-header">
+        <h2>student_info</h2>
+    </div>
+    
+    <div class="table-section">
+        <table>
+            <thead>
+                <tr>
+                    <th>Field Name</th>
+                    <th class="type-col">Data Type</th>
+                    <th class="size-col">Size</th>
+                    <th class="constraint-col">Constraints</th>
+                    <th class="desc-col">Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="pk"><td>id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">PRIMARY KEY, AUTO_INCREMENT</td><td class="desc-col">Student profile unique identifier</td></tr>
+                <tr class="fk"><td>user_id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">FK(user.id), NOT NULL, UNIQUE, INDEX</td><td class="desc-col">Reference to user table</td></tr>
+                <tr><td>branch</td><td class="type-col">VARCHAR</td><td class="size-col">120</td><td class="constraint-col">NULL, INDEX</td><td class="desc-col">Academic branch (CSE, IT, ECE)</td></tr>
+                <tr><td>year</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">NULL</td><td class="desc-col">Current year of study</td></tr>
+                <tr><td>cgpa</td><td class="type-col">FLOAT</td><td class="size-col">-</td><td class="constraint-col">DEFAULT 0.0, INDEX</td><td class="desc-col">Cumulative GPA</td></tr>
+                <tr><td>skills</td><td class="type-col">TEXT</td><td class="size-col">-</td><td class="constraint-col">NULL</td><td class="desc-col">Comma-separated technical skills</td></tr>
+                <tr><td>soft_skills</td><td class="type-col">TEXT</td><td class="size-col">-</td><td class="constraint-col">NULL</td><td class="desc-col">Comma-separated soft skills</td></tr>
+                <tr><td>street_address</td><td class="type-col">VARCHAR</td><td class="size-col">255</td><td class="constraint-col">NULL</td><td class="desc-col">Street address</td></tr>
+                <tr><td>city</td><td class="type-col">VARCHAR</td><td class="size-col">100</td><td class="constraint-col">NULL</td><td class="desc-col">City of residence</td></tr>
+                <tr><td>state_province</td><td class="type-col">VARCHAR</td><td class="size-col">100</td><td class="constraint-col">NULL</td><td class="desc-col">State or province</td></tr>
+                <tr><td>postal_code</td><td class="type-col">VARCHAR</td><td class="size-col">20</td><td class="constraint-col">NULL</td><td class="desc-col">Postal code</td></tr>
+                <tr><td>country</td><td class="type-col">VARCHAR</td><td class="size-col">100</td><td class="constraint-col">DEFAULT 'India'</td><td class="desc-col">Country</td></tr>
+                <tr><td>phone</td><td class="type-col">VARCHAR</td><td class="size-col">20</td><td class="constraint-col">NULL</td><td class="desc-col">Contact phone number</td></tr>
+                <tr><td>university</td><td class="type-col">VARCHAR</td><td class="size-col">255</td><td class="constraint-col">NULL</td><td class="desc-col">University name</td></tr>
+                <tr><td>degree</td><td class="type-col">VARCHAR</td><td class="size-col">120</td><td class="constraint-col">NULL</td><td class="desc-col">Degree name (B.Tech, M.Sc)</td></tr>
+                <tr><td>graduation_year</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">NULL</td><td class="desc-col">Expected graduation year</td></tr>
+                <tr><td>percentage_10th</td><td class="type-col">FLOAT</td><td class="size-col">-</td><td class="constraint-col">NULL</td><td class="desc-col">10th board percentage</td></tr>
+                <tr><td>board_10th</td><td class="type-col">VARCHAR</td><td class="size-col">120</td><td class="constraint-col">NULL</td><td class="desc-col">10th board name</td></tr>
+                <tr><td>year_10th</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">NULL</td><td class="desc-col">10th exam year</td></tr>
+                <tr><td>percentage_12th</td><td class="type-col">FLOAT</td><td class="size-col">-</td><td class="constraint-col">NULL</td><td class="desc-col">12th board percentage</td></tr>
+                <tr><td>board_12th</td><td class="type-col">VARCHAR</td><td class="size-col">120</td><td class="constraint-col">NULL</td><td class="desc-col">12th board name</td></tr>
+                <tr><td>year_12th</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">NULL</td><td class="desc-col">12th exam year</td></tr>
+                <tr><td>work_authorization</td><td class="type-col">VARCHAR</td><td class="size-col">50</td><td class="constraint-col">NULL</td><td class="desc-col">Work authorization status</td></tr>
+                <tr><td>relocation_preference</td><td class="type-col">VARCHAR</td><td class="size-col">50</td><td class="constraint-col">NULL</td><td class="desc-col">Relocation preference</td></tr>
+                <tr><td>active_backlogs</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">DEFAULT 0, INDEX</td><td class="desc-col">Current active backlogs</td></tr>
+                <tr><td>resume_filename</td><td class="type-col">VARCHAR</td><td class="size-col">255</td><td class="constraint-col">NULL</td><td class="desc-col">Uploaded resume file name</td></tr>
+                <tr><td>placement_status</td><td class="type-col">VARCHAR</td><td class="size-col">50</td><td class="constraint-col">DEFAULT 'Not Placed', INDEX</td><td class="desc-col">Current placement status</td></tr>
+                <tr><td>created_at</td><td class="type-col">DATETIME</td><td class="size-col">-</td><td class="constraint-col">NOT NULL, DEFAULT CURRENT_TIMESTAMP</td><td class="desc-col">Profile creation timestamp</td></tr>
+                <tr><td>updated_at</td><td class="type-col">DATETIME</td><td class="size-col">-</td><td class="constraint-col">DEFAULT CURRENT_TIMESTAMP ON UPDATE</td><td class="desc-col">Last update timestamp</td></tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="page-number">Page 3 of 23</div>
+</div>
+
+<!-- Page 4: companies_info -->
+<div class="page content-page">
+    <div class="page-header">
+        <h2>companies_info</h2>
+    </div>
+    
+    <div class="table-section">
+        <table>
+            <thead>
+                <tr>
+                    <th>Field Name</th>
+                    <th class="type-col">Data Type</th>
+                    <th class="size-col">Size</th>
+                    <th class="constraint-col">Constraints</th>
+                    <th class="desc-col">Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="pk"><td>id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">PRIMARY KEY, AUTO_INCREMENT</td><td class="desc-col">Company profile unique identifier</td></tr>
+                <tr class="fk"><td>user_id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">FK(user.id), NOT NULL, UNIQUE, INDEX</td><td class="desc-col">Reference to user table</td></tr>
+                <tr><td>company_name</td><td class="type-col">VARCHAR</td><td class="size-col">255</td><td class="constraint-col">NOT NULL, INDEX</td><td class="desc-col">Company name</td></tr>
+                <tr><td>phone</td><td class="type-col">VARCHAR</td><td class="size-col">20</td><td class="constraint-col">NOT NULL</td><td class="desc-col">Company contact phone</td></tr>
+                <tr><td>contact_person_email</td><td class="type-col">VARCHAR</td><td class="size-col">255</td><td class="constraint-col">NOT NULL</td><td class="desc-col">Primary HR contact email</td></tr>
+                <tr><td>company_type</td><td class="type-col">VARCHAR</td><td class="size-col">120</td><td class="constraint-col">NOT NULL</td><td class="desc-col">Company type: Product, Services, Startup</td></tr>
+                <tr><td>industry</td><td class="type-col">VARCHAR</td><td class="size-col">120</td><td class="constraint-col">NOT NULL</td><td class="desc-col">Industry: IT, Finance, Healthcare</td></tr>
+                <tr><td>street_address</td><td class="type-col">VARCHAR</td><td class="size-col">255</td><td class="constraint-col">NOT NULL</td><td class="desc-col">HQ street address</td></tr>
+                <tr><td>city</td><td class="type-col">VARCHAR</td><td class="size-col">100</td><td class="constraint-col">NOT NULL</td><td class="desc-col">HQ city</td></tr>
+                <tr><td>postal_code</td><td class="type-col">VARCHAR</td><td class="size-col">20</td><td class="constraint-col">NOT NULL</td><td class="desc-col">HQ postal code</td></tr>
+                <tr><td>country</td><td class="type-col">VARCHAR</td><td class="size-col">100</td><td class="constraint-col">NOT NULL, DEFAULT 'India'</td><td class="desc-col">HQ country</td></tr>
+                <tr><td>hq_country</td><td class="type-col">VARCHAR</td><td class="size-col">120</td><td class="constraint-col">NOT NULL</td><td class="desc-col">Headquarters country</td></tr>
+                <tr><td>hq_state</td><td class="type-col">VARCHAR</td><td class="size-col">120</td><td class="constraint-col">NULL</td><td class="desc-col">Headquarters state/region</td></tr>
+                <tr><td>domain_verified</td><td class="type-col">BOOLEAN</td><td class="size-col">-</td><td class="constraint-col">DEFAULT FALSE</td><td class="desc-col">Domain verification status</td></tr>
+                <tr><td>registration_id</td><td class="type-col">VARCHAR</td><td class="size-col">255</td><td class="constraint-col">NULL</td><td class="desc-col">GST/VAT/EIN registration ID</td></tr>
+                <tr><td>default_job_location</td><td class="type-col">VARCHAR</td><td class="size-col">255</td><td class="constraint-col">NOT NULL</td><td class="desc-col">Default job location(s)</td></tr>
+                <tr><td>work_model</td><td class="type-col">VARCHAR</td><td class="size-col">50</td><td class="constraint-col">NOT NULL</td><td class="desc-col">Work model: Onsite, Hybrid, Remote</td></tr>
+                <tr><td>terms_accepted</td><td class="type-col">BOOLEAN</td><td class="size-col">-</td><td class="constraint-col">DEFAULT FALSE</td><td class="desc-col">Data processing terms acceptance</td></tr>
+                <tr><td>website</td><td class="type-col">VARCHAR</td><td class="size-col">255</td><td class="constraint-col">NULL</td><td class="desc-col">Company website URL</td></tr>
+                <tr><td>description</td><td class="type-col">TEXT</td><td class="size-col">-</td><td class="constraint-col">NULL</td><td class="desc-col">Company description</td></tr>
+                <tr><td>status</td><td class="type-col">VARCHAR</td><td class="size-col">50</td><td class="constraint-col">DEFAULT 'pending', INDEX</td><td class="desc-col">Status: pending, approved, blocked</td></tr>
+                <tr><td>created_at</td><td class="type-col">DATETIME</td><td class="size-col">-</td><td class="constraint-col">NOT NULL, DEFAULT CURRENT_TIMESTAMP</td><td class="desc-col">Profile creation timestamp</td></tr>
+                <tr><td>updated_at</td><td class="type-col">DATETIME</td><td class="size-col">-</td><td class="constraint-col">DEFAULT CURRENT_TIMESTAMP ON UPDATE</td><td class="desc-col">Last update timestamp</td></tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="page-number">Page 4 of 23</div>
+</div>
+
+<!-- Page 5: job_info -->
+<div class="page content-page">
+    <div class="page-header">
+        <h2>job_info</h2>
+    </div>
+    
+    <div class="table-section">
+        <table>
+            <thead>
+                <tr>
+                    <th>Field Name</th>
+                    <th class="type-col">Data Type</th>
+                    <th class="size-col">Size</th>
+                    <th class="constraint-col">Constraints</th>
+                    <th class="desc-col">Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="pk"><td>id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">PRIMARY KEY, AUTO_INCREMENT</td><td class="desc-col">Job posting unique identifier</td></tr>
+                <tr class="fk"><td>company_id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">FK(companies_info.id), NOT NULL, INDEX</td><td class="desc-col">Reference to company</td></tr>
+                <tr><td>title</td><td class="type-col">VARCHAR</td><td class="size-col">255</td><td class="constraint-col">NOT NULL, INDEX</td><td class="desc-col">Job position title</td></tr>
+                <tr><td>required_skills</td><td class="type-col">TEXT</td><td class="size-col">-</td><td class="constraint-col">NOT NULL</td><td class="desc-col">Comma-separated required skills</td></tr>
+                <tr><td>min_cgpa</td><td class="type-col">FLOAT</td><td class="size-col">-</td><td class="constraint-col">DEFAULT 0.0, INDEX</td><td class="desc-col">Minimum CGPA requirement</td></tr>
+                <tr><td>eligible_degrees</td><td class="type-col">TEXT</td><td class="size-col">-</td><td class="constraint-col">NULL</td><td class="desc-col">Eligible degrees (B.Tech, M.Sc)</td></tr>
+                <tr><td>eligible_branches</td><td class="type-col">TEXT</td><td class="size-col">-</td><td class="constraint-col">NOT NULL</td><td class="desc-col">Eligible branches (CSE, IT, ECE)</td></tr>
+                <tr><td>min_skill_strength</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">DEFAULT 0</td><td class="desc-col">Minimum skill strength score (0-100)</td></tr>
+                <tr><td>eligible_years</td><td class="type-col">VARCHAR</td><td class="size-col">50</td><td class="constraint-col">NULL</td><td class="desc-col">Eligible study years (e.g., '3,4')</td></tr>
+                <tr><td>max_backlogs</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">DEFAULT 0</td><td class="desc-col">Maximum allowed active backlogs</td></tr>
+                <tr><td>min_percentage_10th</td><td class="type-col">FLOAT</td><td class="size-col">-</td><td class="constraint-col">NULL</td><td class="desc-col">Minimum 10th percentage</td></tr>
+                <tr><td>min_percentage_12th</td><td class="type-col">FLOAT</td><td class="size-col">-</td><td class="constraint-col">NULL</td><td class="desc-col">Minimum 12th percentage</td></tr>
+                <tr><td>graduation_year</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">NULL</td><td class="desc-col">Required graduation year</td></tr>
+                <tr><td>weight_cgpa</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">DEFAULT 30</td><td class="desc-col">Weight for CGPA in scoring</td></tr>
+                <tr><td>weight_skills</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">DEFAULT 40</td><td class="desc-col">Weight for skills in scoring</td></tr>
+                <tr><td>weight_branch</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">DEFAULT 10</td><td class="desc-col">Weight for branch match</td></tr>
+                <tr><td>weight_year</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">DEFAULT 10</td><td class="desc-col">Weight for year match</td></tr>
+                <tr><td>weight_academics</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">DEFAULT 10</td><td class="desc-col">Weight for academic scores</td></tr>
+                <tr><td>package_ctc</td><td class="type-col">VARCHAR</td><td class="size-col">100</td><td class="constraint-col">NULL</td><td class="desc-col">Salary package offered</td></tr>
+                <tr><td>description</td><td class="type-col">TEXT</td><td class="size-col">-</td><td class="constraint-col">NULL</td><td class="desc-col">Job description</td></tr>
+                <tr><td>job_type</td><td class="type-col">VARCHAR</td><td class="size-col">50</td><td class="constraint-col">DEFAULT 'Full-time'</td><td class="desc-col">Job type: Full-time, Internship, Part-time</td></tr>
+                <tr><td>is_active</td><td class="type-col">BOOLEAN</td><td class="size-col">-</td><td class="constraint-col">DEFAULT TRUE, INDEX</td><td class="desc-col">Job posting active status</td></tr>
+                <tr><td>is_approved</td><td class="type-col">BOOLEAN</td><td class="size-col">-</td><td class="constraint-col">DEFAULT FALSE, INDEX</td><td class="desc-col">Admin approval status</td></tr>
+                <tr><td>created_at</td><td class="type-col">DATETIME</td><td class="size-col">-</td><td class="constraint-col">NOT NULL, DEFAULT CURRENT_TIMESTAMP</td><td class="desc-col">Job posting creation timestamp</td></tr>
+                <tr><td>updated_at</td><td class="type-col">DATETIME</td><td class="size-col">-</td><td class="constraint-col">DEFAULT CURRENT_TIMESTAMP ON UPDATE</td><td class="desc-col">Last update timestamp</td></tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="page-number">Page 5 of 23</div>
+</div>
+
+<!-- Page 6: application_info -->
+<div class="page content-page">
+    <div class="page-header">
+        <h2>application_info</h2>
+    </div>
+    
+    <div class="table-section">
+        <table>
+            <thead>
+                <tr>
+                    <th>Field Name</th>
+                    <th class="type-col">Data Type</th>
+                    <th class="size-col">Size</th>
+                    <th class="constraint-col">Constraints</th>
+                    <th class="desc-col">Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="pk"><td>id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">PRIMARY KEY, AUTO_INCREMENT</td><td class="desc-col">Application unique identifier</td></tr>
+                <tr class="fk"><td>student_id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">FK(student_info.id), NOT NULL, INDEX</td><td class="desc-col">Reference to student</td></tr>
+                <tr class="fk"><td>job_id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">FK(job_info.id), NOT NULL, INDEX</td><td class="desc-col">Reference to job</td></tr>
+                <tr><td>current_status</td><td class="type-col">VARCHAR</td><td class="size-col">50</td><td class="constraint-col">DEFAULT 'Applied', NOT NULL, INDEX</td><td class="desc-col">Current application status</td></tr>
+                <tr><td>linkedin_profile</td><td class="type-col">VARCHAR</td><td class="size-col">255</td><td class="constraint-col">NULL</td><td class="desc-col">LinkedIn profile URL</td></tr>
+                <tr><td>portfolio_url</td><td class="type-col">VARCHAR</td><td class="size-col">255</td><td class="constraint-col">NULL</td><td class="desc-col">Portfolio or personal website URL</td></tr>
+                <tr><td>cover_letter</td><td class="type-col">TEXT</td><td class="size-col">-</td><td class="constraint-col">NULL</td><td class="desc-col">Cover letter/motivation</td></tr>
+                <tr><td>expected_salary</td><td class="type-col">VARCHAR</td><td class="size-col">100</td><td class="constraint-col">NULL</td><td class="desc-col">Expected salary range</td></tr>
+                <tr><td>availability_date</td><td class="type-col">DATE</td><td class="size-col">-</td><td class="constraint-col">NULL</td><td class="desc-col">Available start date</td></tr>
+                <tr><td>additional_notes</td><td class="type-col">TEXT</td><td class="size-col">-</td><td class="constraint-col">NULL</td><td class="desc-col">Additional information</td></tr>
+                <tr><td>applied_at</td><td class="type-col">DATETIME</td><td class="size-col">-</td><td class="constraint-col">NOT NULL, DEFAULT CURRENT_TIMESTAMP</td><td class="desc-col">Application submission timestamp</td></tr>
+                <tr><td>updated_at</td><td class="type-col">DATETIME</td><td class="size-col">-</td><td class="constraint-col">DEFAULT CURRENT_TIMESTAMP ON UPDATE</td><td class="desc-col">Last update timestamp</td></tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="page-number">Page 6 of 23</div>
+</div>
+
+<!-- Page 7: application_status_history -->
+<div class="page content-page">
+    <div class="page-header">
+        <h2>application_status_history</h2>
+    </div>
+    
+    <div class="table-section">
+        <table>
+            <thead>
+                <tr>
+                    <th>Field Name</th>
+                    <th class="type-col">Data Type</th>
+                    <th class="size-col">Size</th>
+                    <th class="constraint-col">Constraints</th>
+                    <th class="desc-col">Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="pk"><td>id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">PRIMARY KEY, AUTO_INCREMENT</td><td class="desc-col">History record unique identifier</td></tr>
+                <tr class="fk"><td>application_id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">FK(application_info.id), NOT NULL, INDEX</td><td class="desc-col">Reference to application</td></tr>
+                <tr><td>status</td><td class="type-col">VARCHAR</td><td class="size-col">50</td><td class="constraint-col">NOT NULL, INDEX</td><td class="desc-col">Status at this point in timeline</td></tr>
+                <tr class="fk"><td>changed_by_user_id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">FK(user.id), NULL</td><td class="desc-col">User who made the change</td></tr>
+                <tr><td>changed_at</td><td class="type-col">DATETIME</td><td class="size-col">-</td><td class="constraint-col">NOT NULL, DEFAULT CURRENT_TIMESTAMP, INDEX</td><td class="desc-col">When status changed</td></tr>
+                <tr><td>notes</td><td class="type-col">TEXT</td><td class="size-col">-</td><td class="constraint-col">NULL</td><td class="desc-col">Reason for status change</td></tr>
+                <tr><td>interview_date</td><td class="type-col">DATETIME</td><td class="size-col">-</td><td class="constraint-col">NULL</td><td class="desc-col">Scheduled interview date/time</td></tr>
+                <tr><td>interview_location</td><td class="type-col">VARCHAR</td><td class="size-col">255</td><td class="constraint-col">NULL</td><td class="desc-col">Interview location or Zoom link</td></tr>
+                <tr><td>feedback</td><td class="type-col">TEXT</td><td class="size-col">-</td><td class="constraint-col">NULL</td><td class="desc-col">Interview feedback from interviewer</td></tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="page-number">Page 7 of 23</div>
+</div>
+
+<!-- Page 8: placement -->
+<div class="page content-page">
+    <div class="page-header">
+        <h2>placement</h2>
+    </div>
+    
+    <div class="table-section">
+        <table>
+            <thead>
+                <tr>
+                    <th>Field Name</th>
+                    <th class="type-col">Data Type</th>
+                    <th class="size-col">Size</th>
+                    <th class="constraint-col">Constraints</th>
+                    <th class="desc-col">Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="pk"><td>id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">PRIMARY KEY, AUTO_INCREMENT</td><td class="desc-col">Placement record unique identifier</td></tr>
+                <tr class="fk"><td>student_id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">FK(student_info.id), NOT NULL, INDEX</td><td class="desc-col">Reference to student</td></tr>
+                <tr class="fk"><td>company_id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">FK(companies_info.id), NOT NULL, INDEX</td><td class="desc-col">Reference to company</td></tr>
+                <tr class="fk"><td>job_id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">FK(job_info.id), NULL, INDEX</td><td class="desc-col">Reference to job posting</td></tr>
+                <tr><td>package_offered</td><td class="type-col">VARCHAR</td><td class="size-col">100</td><td class="constraint-col">NULL</td><td class="desc-col">Offered salary package</td></tr>
+                <tr><td>status</td><td class="type-col">VARCHAR</td><td class="size-col">50</td><td class="constraint-col">DEFAULT 'placed', INDEX</td><td class="desc-col">Placement status</td></tr>
+                <tr><td>placement_date</td><td class="type-col">DATETIME</td><td class="size-col">-</td><td class="constraint-col">NOT NULL, DEFAULT CURRENT_TIMESTAMP</td><td class="desc-col">Date of placement</td></tr>
+                <tr><td>created_at</td><td class="type-col">DATETIME</td><td class="size-col">-</td><td class="constraint-col">NOT NULL, DEFAULT CURRENT_TIMESTAMP</td><td class="desc-col">Record creation timestamp</td></tr>
+                <tr><td>updated_at</td><td class="type-col">DATETIME</td><td class="size-col">-</td><td class="constraint-col">DEFAULT CURRENT_TIMESTAMP ON UPDATE</td><td class="desc-col">Last update timestamp</td></tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="page-number">Page 8 of 23</div>
+</div>
+
+<!-- Page 9: skill -->
+<div class="page content-page">
+    <div class="page-header">
+        <h2>skill</h2>
+    </div>
+    
+    <div class="table-section">
+        <table>
+            <thead>
+                <tr>
+                    <th>Field Name</th>
+                    <th class="type-col">Data Type</th>
+                    <th class="size-col">Size</th>
+                    <th class="constraint-col">Constraints</th>
+                    <th class="desc-col">Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="pk"><td>id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">PRIMARY KEY, AUTO_INCREMENT</td><td class="desc-col">Skill unique identifier</td></tr>
+                <tr><td>name</td><td class="type-col">VARCHAR</td><td class="size-col">100</td><td class="constraint-col">NOT NULL, UNIQUE, INDEX</td><td class="desc-col">Skill name (Python, Java, etc.)</td></tr>
+                <tr><td>category</td><td class="type-col">VARCHAR</td><td class="size-col">50</td><td class="constraint-col">DEFAULT 'Technical', INDEX</td><td class="desc-col">Skill category: Technical, Soft, Domain</td></tr>
+                <tr><td>description</td><td class="type-col">TEXT</td><td class="size-col">-</td><td class="constraint-col">NULL</td><td class="desc-col">Skill description</td></tr>
+                <tr><td>is_active</td><td class="type-col">BOOLEAN</td><td class="size-col">-</td><td class="constraint-col">DEFAULT TRUE, INDEX</td><td class="desc-col">Skill active status</td></tr>
+                <tr><td>created_at</td><td class="type-col">DATETIME</td><td class="size-col">-</td><td class="constraint-col">DEFAULT CURRENT_TIMESTAMP</td><td class="desc-col">When skill was added</td></tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="page-number">Page 9 of 23</div>
+</div>
+
+<!-- Page 10: student_skill -->
+<div class="page content-page">
+    <div class="page-header">
+        <h2>student_skill</h2>
+    </div>
+    
+    <div class="table-section">
+        <table>
+            <thead>
+                <tr>
+                    <th>Field Name</th>
+                    <th class="type-col">Data Type</th>
+                    <th class="size-col">Size</th>
+                    <th class="constraint-col">Constraints</th>
+                    <th class="desc-col">Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="pk"><td>id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">PRIMARY KEY, AUTO_INCREMENT</td><td class="desc-col">Student-skill record unique identifier</td></tr>
+                <tr class="fk"><td>student_id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">FK(student_info.id), NOT NULL, INDEX</td><td class="desc-col">Reference to student</td></tr>
+                <tr class="fk"><td>skill_id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">FK(skill.id), NOT NULL, INDEX</td><td class="desc-col">Reference to skill</td></tr>
+                <tr><td>proficiency_level</td><td class="type-col">VARCHAR</td><td class="size-col">50</td><td class="constraint-col">DEFAULT 'Intermediate'</td><td class="desc-col">Proficiency: Beginner, Intermediate, Advanced</td></tr>
+                <tr><td>certificate_filename</td><td class="type-col">VARCHAR</td><td class="size-col">255</td><td class="constraint-col">NULL</td><td class="desc-col">Certificate file name</td></tr>
+                <tr><td>years_of_experience</td><td class="type-col">FLOAT</td><td class="size-col">-</td><td class="constraint-col">DEFAULT 0.0</td><td class="desc-col">Years of experience with skill</td></tr>
+                <tr><td>last_used</td><td class="type-col">DATE</td><td class="size-col">-</td><td class="constraint-col">NULL</td><td class="desc-col">Last used date</td></tr>
+                <tr><td>verified</td><td class="type-col">BOOLEAN</td><td class="size-col">-</td><td class="constraint-col">DEFAULT FALSE</td><td class="desc-col">Admin verified status</td></tr>
+                <tr><td>skill_strength_score</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">NULL</td><td class="desc-col">Auto-calculated skill score (0-100)</td></tr>
+                <tr><td>created_at</td><td class="type-col">DATETIME</td><td class="size-col">-</td><td class="constraint-col">DEFAULT CURRENT_TIMESTAMP</td><td class="desc-col">When skill was added</td></tr>
+                <tr><td>updated_at</td><td class="type-col">DATETIME</td><td class="size-col">-</td><td class="constraint-col">DEFAULT CURRENT_TIMESTAMP ON UPDATE</td><td class="desc-col">Last update timestamp</td></tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="page-number">Page 10 of 23</div>
+</div>
+
+<!-- Page 11: skill_endorsement -->
+<div class="page content-page">
+    <div class="page-header">
+        <h2>skill_endorsement</h2>
+    </div>
+    
+    <div class="table-section">
+        <table>
+            <thead>
+                <tr>
+                    <th>Field Name</th>
+                    <th class="type-col">Data Type</th>
+                    <th class="size-col">Size</th>
+                    <th class="constraint-col">Constraints</th>
+                    <th class="desc-col">Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="pk"><td>id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">PRIMARY KEY, AUTO_INCREMENT</td><td class="desc-col">Endorsement record unique identifier</td></tr>
+                <tr class="fk"><td>student_skill_id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">FK(student_skill.id), NOT NULL, INDEX</td><td class="desc-col">Reference to student skill</td></tr>
+                <tr class="fk"><td>endorsed_by_student_id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">FK(student_info.id), NOT NULL, INDEX</td><td class="desc-col">Student who gave endorsement</td></tr>
+                <tr><td>endorsed_at</td><td class="type-col">DATETIME</td><td class="size-col">-</td><td class="constraint-col">DEFAULT CURRENT_TIMESTAMP</td><td class="desc-col">When endorsement was given</td></tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="page-number">Page 11 of 23</div>
+</div>
+
+<!-- Page 12: quizzes_info -->
+<div class="page content-page">
+    <div class="page-header">
+        <h2>quizzes_info</h2>
+    </div>
+    
+    <div class="table-section">
+        <table>
+            <thead>
+                <tr>
+                    <th>Field Name</th>
+                    <th class="type-col">Data Type</th>
+                    <th class="size-col">Size</th>
+                    <th class="constraint-col">Constraints</th>
+                    <th class="desc-col">Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="pk"><td>id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">PRIMARY KEY, AUTO_INCREMENT</td><td class="desc-col">Question unique identifier</td></tr>
+                <tr class="fk"><td>skill_id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">FK(skill.id), NOT NULL, INDEX</td><td class="desc-col">Reference to skill</td></tr>
+                <tr><td>question_text</td><td class="type-col">TEXT</td><td class="size-col">-</td><td class="constraint-col">NOT NULL</td><td class="desc-col">MCQ question text</td></tr>
+                <tr><td>option_a</td><td class="type-col">VARCHAR</td><td class="size-col">500</td><td class="constraint-col">NOT NULL</td><td class="desc-col">Option A text</td></tr>
+                <tr><td>option_b</td><td class="type-col">VARCHAR</td><td class="size-col">500</td><td class="constraint-col">NOT NULL</td><td class="desc-col">Option B text</td></tr>
+                <tr><td>option_c</td><td class="type-col">VARCHAR</td><td class="size-col">500</td><td class="constraint-col">NOT NULL</td><td class="desc-col">Option C text</td></tr>
+                <tr><td>option_d</td><td class="type-col">VARCHAR</td><td class="size-col">500</td><td class="constraint-col">NOT NULL</td><td class="desc-col">Option D text</td></tr>
+                <tr><td>correct_answer</td><td class="type-col">VARCHAR</td><td class="size-col">1</td><td class="constraint-col">NOT NULL</td><td class="desc-col">Correct option (A, B, C, or D)</td></tr>
+                <tr><td>difficulty_level</td><td class="type-col">VARCHAR</td><td class="size-col">20</td><td class="constraint-col">DEFAULT 'Medium'</td><td class="desc-col">Difficulty: Easy, Medium, Hard</td></tr>
+                <tr><td>is_active</td><td class="type-col">BOOLEAN</td><td class="size-col">-</td><td class="constraint-col">DEFAULT TRUE, INDEX</td><td class="desc-col">Question active status</td></tr>
+                <tr><td>created_at</td><td class="type-col">DATETIME</td><td class="size-col">-</td><td class="constraint-col">DEFAULT CURRENT_TIMESTAMP</td><td class="desc-col">When question was created</td></tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="page-number">Page 12 of 23</div>
+</div>
+
+<!-- Page 13: quizzes_info_attempt -->
+<div class="page content-page">
+    <div class="page-header">
+        <h2>quizzes_info_attempt</h2>
+    </div>
+    
+    <div class="table-section">
+        <table>
+            <thead>
+                <tr>
+                    <th>Field Name</th>
+                    <th class="type-col">Data Type</th>
+                    <th class="size-col">Size</th>
+                    <th class="constraint-col">Constraints</th>
+                    <th class="desc-col">Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="pk"><td>id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">PRIMARY KEY, AUTO_INCREMENT</td><td class="desc-col">Attempt record unique identifier</td></tr>
+                <tr class="fk"><td>student_id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">FK(student_info.id), NOT NULL, INDEX</td><td class="desc-col">Reference to student</td></tr>
+                <tr class="fk"><td>skill_id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">FK(skill.id), NOT NULL, INDEX</td><td class="desc-col">Reference to skill</td></tr>
+                <tr class="fk"><td>student_skill_id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">FK(student_skill.id), NULL</td><td class="desc-col">Reference to student skill record</td></tr>
+                <tr><td>score</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">NULL</td><td class="desc-col">Number of correct answers out of 10</td></tr>
+                <tr><td>passed</td><td class="type-col">BOOLEAN</td><td class="size-col">-</td><td class="constraint-col">DEFAULT FALSE</td><td class="desc-col">Passed (>= 7/10) status</td></tr>
+                <tr><td>answers</td><td class="type-col">JSON</td><td class="size-col">-</td><td class="constraint-col">NULL</td><td class="desc-col">JSON of student's answers</td></tr>
+                <tr><td>attempted_at</td><td class="type-col">DATETIME</td><td class="size-col">-</td><td class="constraint-col">DEFAULT CURRENT_TIMESTAMP, INDEX</td><td class="desc-col">When quiz was attempted</td></tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="page-number">Page 13 of 23</div>
+</div>
+
+<!-- Page 14: branch -->
+<div class="page content-page">
+    <div class="page-header">
+        <h2>branch</h2>
+    </div>
+    
+    <div class="table-section">
+        <table>
+            <thead>
+                <tr>
+                    <th>Field Name</th>
+                    <th class="type-col">Data Type</th>
+                    <th class="size-col">Size</th>
+                    <th class="constraint-col">Constraints</th>
+                    <th class="desc-col">Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="pk"><td>id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">PRIMARY KEY, AUTO_INCREMENT</td><td class="desc-col">Branch unique identifier</td></tr>
+                <tr><td>code</td><td class="type-col">VARCHAR</td><td class="size-col">10</td><td class="constraint-col">NOT NULL, UNIQUE, INDEX</td><td class="desc-col">Branch code (CSE, IT, ECE)</td></tr>
+                <tr><td>name</td><td class="type-col">VARCHAR</td><td class="size-col">255</td><td class="constraint-col">NOT NULL</td><td class="desc-col">Full branch name</td></tr>
+                <tr><td>description</td><td class="type-col">TEXT</td><td class="size-col">-</td><td class="constraint-col">NULL</td><td class="desc-col">Branch description</td></tr>
+                <tr><td>is_active</td><td class="type-col">BOOLEAN</td><td class="size-col">-</td><td class="constraint-col">DEFAULT TRUE</td><td class="desc-col">Branch active status</td></tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="page-number">Page 14 of 23</div>
+</div>
+
+<!-- Page 15: company_hr -->
+<div class="page content-page">
+    <div class="page-header">
+        <h2>company_hr</h2>
+    </div>
+    
+    <div class="table-section">
+        <table>
+            <thead>
+                <tr>
+                    <th>Field Name</th>
+                    <th class="type-col">Data Type</th>
+                    <th class="size-col">Size</th>
+                    <th class="constraint-col">Constraints</th>
+                    <th class="desc-col">Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="pk"><td>id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">PRIMARY KEY, AUTO_INCREMENT</td><td class="desc-col">HR contact unique identifier</td></tr>
+                <tr class="fk"><td>company_id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">FK(companies_info.id), NOT NULL, INDEX</td><td class="desc-col">Reference to company</td></tr>
+                <tr><td>name</td><td class="type-col">VARCHAR</td><td class="size-col">255</td><td class="constraint-col">NULL</td><td class="desc-col">HR contact person name</td></tr>
+                <tr><td>email</td><td class="type-col">VARCHAR</td><td class="size-col">255</td><td class="constraint-col">NULL, INDEX</td><td class="desc-col">HR contact email</td></tr>
+                <tr><td>phone</td><td class="type-col">VARCHAR</td><td class="size-col">20</td><td class="constraint-col">NULL</td><td class="desc-col">HR contact phone</td></tr>
+                <tr><td>designation</td><td class="type-col">VARCHAR</td><td class="size-col">120</td><td class="constraint-col">NULL</td><td class="desc-col">HR person's designation</td></tr>
+                <tr><td>is_primary</td><td class="type-col">BOOLEAN</td><td class="size-col">-</td><td class="constraint-col">DEFAULT FALSE</td><td class="desc-col">Primary contact flag</td></tr>
+                <tr><td>is_active</td><td class="type-col">BOOLEAN</td><td class="size-col">-</td><td class="constraint-col">DEFAULT TRUE</td><td class="desc-col">Contact active status</td></tr>
+                <tr><td>created_at</td><td class="type-col">DATETIME</td><td class="size-col">-</td><td class="constraint-col">DEFAULT CURRENT_TIMESTAMP</td><td class="desc-col">When contact was added</td></tr>
+                <tr><td>updated_at</td><td class="type-col">DATETIME</td><td class="size-col">-</td><td class="constraint-col">DEFAULT CURRENT_TIMESTAMP ON UPDATE</td><td class="desc-col">Last update timestamp</td></tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="page-number">Page 15 of 23</div>
+</div>
+
+<!-- Page 16: student_skills (Association) -->
+<div class="page content-page">
+    <div class="page-header">
+        <h2>student_skills (Association Table)</h2>
+    </div>
+    
+    <div class="table-section">
+        <table>
+            <thead>
+                <tr>
+                    <th>Field Name</th>
+                    <th class="type-col">Data Type</th>
+                    <th class="size-col">Size</th>
+                    <th class="constraint-col">Constraints</th>
+                    <th class="desc-col">Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="fk"><td>student_id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">FK(student_info.id), NOT NULL, PK</td><td class="desc-col">Reference to student</td></tr>
+                <tr class="fk"><td>skill_id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">FK(skill.id), NOT NULL, PK</td><td class="desc-col">Reference to skill</td></tr>
+                <tr><td>proficiency_level</td><td class="type-col">VARCHAR</td><td class="size-col">20</td><td class="constraint-col">DEFAULT 'intermediate'</td><td class="desc-col">Proficiency level</td></tr>
+                <tr><td>years_of_experience</td><td class="type-col">FLOAT</td><td class="size-col">-</td><td class="constraint-col">DEFAULT 0.0</td><td class="desc-col">Years of experience</td></tr>
+                <tr><td>added_at</td><td class="type-col">DATETIME</td><td class="size-col">-</td><td class="constraint-col">DEFAULT CURRENT_TIMESTAMP</td><td class="desc-col">When skill was added</td></tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="page-number">Page 16 of 23</div>
+</div>
+
+<!-- Page 17: job_required_skills (Association) -->
+<div class="page content-page">
+    <div class="page-header">
+        <h2>job_required_skills (Association Table)</h2>
+    </div>
+    
+    <div class="table-section">
+        <table>
+            <thead>
+                <tr>
+                    <th>Field Name</th>
+                    <th class="type-col">Data Type</th>
+                    <th class="size-col">Size</th>
+                    <th class="constraint-col">Constraints</th>
+                    <th class="desc-col">Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="fk"><td>job_id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">FK(job_info.id), NOT NULL, PK</td><td class="desc-col">Reference to job</td></tr>
+                <tr class="fk"><td>skill_id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">FK(skill.id), NOT NULL, PK</td><td class="desc-col">Reference to skill</td></tr>
+                <tr><td>minimum_proficiency</td><td class="type-col">VARCHAR</td><td class="size-col">20</td><td class="constraint-col">DEFAULT 'intermediate'</td><td class="desc-col">Minimum required proficiency</td></tr>
+                <tr><td>is_mandatory</td><td class="type-col">BOOLEAN</td><td class="size-col">-</td><td class="constraint-col">DEFAULT TRUE</td><td class="desc-col">Is skill mandatory for job</td></tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="page-number">Page 17 of 23</div>
+</div>
+
+<!-- Page 18: job_eligible_branches (Association) -->
+<div class="page content-page">
+    <div class="page-header">
+        <h2>job_eligible_branches (Association Table)</h2>
+    </div>
+    
+    <div class="table-section">
+        <table>
+            <thead>
+                <tr>
+                    <th>Field Name</th>
+                    <th class="type-col">Data Type</th>
+                    <th class="size-col">Size</th>
+                    <th class="constraint-col">Constraints</th>
+                    <th class="desc-col">Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="fk"><td>job_id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">FK(job_info.id), NOT NULL, PK</td><td class="desc-col">Reference to job</td></tr>
+                <tr class="fk"><td>branch_id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">FK(branch.id), NOT NULL, PK</td><td class="desc-col">Reference to branch</td></tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="page-number">Page 18 of 23</div>
+</div>
+
+<!-- Page 19: notifications -->
+<div class="page content-page">
+    <div class="page-header">
+        <h2>notifications</h2>
+    </div>
+    
+    <div class="table-section">
+        <table>
+            <thead>
+                <tr>
+                    <th>Field Name</th>
+                    <th class="type-col">Data Type</th>
+                    <th class="size-col">Size</th>
+                    <th class="constraint-col">Constraints</th>
+                    <th class="desc-col">Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="pk"><td>id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">PRIMARY KEY, AUTO_INCREMENT</td><td class="desc-col">Notification unique identifier</td></tr>
+                <tr class="fk"><td>user_id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">FK(user.id), NOT NULL, INDEX</td><td class="desc-col">Reference to user</td></tr>
+                <tr><td>title</td><td class="type-col">VARCHAR</td><td class="size-col">255</td><td class="constraint-col">NOT NULL</td><td class="desc-col">Notification title</td></tr>
+                <tr><td>message</td><td class="type-col">TEXT</td><td class="size-col">-</td><td class="constraint-col">NOT NULL</td><td class="desc-col">Notification message</td></tr>
+                <tr><td>type</td><td class="type-col">VARCHAR</td><td class="size-col">50</td><td class="constraint-col">DEFAULT 'info', NOT NULL</td><td class="desc-col">Type: info, success, warning, error</td></tr>
+                <tr><td>is_read</td><td class="type-col">BOOLEAN</td><td class="size-col">-</td><td class="constraint-col">DEFAULT FALSE, INDEX</td><td class="desc-col">Read/unread status</td></tr>
+                <tr><td>link</td><td class="type-col">VARCHAR</td><td class="size-col">500</td><td class="constraint-col">NULL</td><td class="desc-col">Link to related resource</td></tr>
+                <tr><td>created_at</td><td class="type-col">DATETIME</td><td class="size-col">-</td><td class="constraint-col">NOT NULL, DEFAULT CURRENT_TIMESTAMP, INDEX</td><td class="desc-col">When notification was created</td></tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="page-number">Page 19 of 23</div>
+</div>
+
+<!-- Page 20: audit_logs -->
+<div class="page content-page">
+    <div class="page-header">
+        <h2>audit_logs</h2>
+    </div>
+    
+    <div class="table-section">
+        <table>
+            <thead>
+                <tr>
+                    <th>Field Name</th>
+                    <th class="type-col">Data Type</th>
+                    <th class="size-col">Size</th>
+                    <th class="constraint-col">Constraints</th>
+                    <th class="desc-col">Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="pk"><td>id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">PRIMARY KEY, AUTO_INCREMENT</td><td class="desc-col">Log entry unique identifier</td></tr>
+                <tr class="fk"><td>user_id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">FK(user.id), NULL, INDEX</td><td class="desc-col">User who performed action</td></tr>
+                <tr><td>action</td><td class="type-col">VARCHAR</td><td class="size-col">100</td><td class="constraint-col">NOT NULL, INDEX</td><td class="desc-col">Action type (LOGIN, APPROVE_USER)</td></tr>
+                <tr><td>resource_type</td><td class="type-col">VARCHAR</td><td class="size-col">50</td><td class="constraint-col">NULL</td><td class="desc-col">Type of resource affected</td></tr>
+                <tr><td>resource_id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">NULL</td><td class="desc-col">ID of resource affected</td></tr>
+                <tr><td>details</td><td class="type-col">TEXT</td><td class="size-col">-</td><td class="constraint-col">NULL</td><td class="desc-col">Additional action details</td></tr>
+                <tr><td>ip_address</td><td class="type-col">VARCHAR</td><td class="size-col">45</td><td class="constraint-col">NULL</td><td class="desc-col">IP address of requester</td></tr>
+                <tr><td>user_agent</td><td class="type-col">TEXT</td><td class="size-col">-</td><td class="constraint-col">NULL</td><td class="desc-col">Browser/client user agent</td></tr>
+                <tr><td>created_at</td><td class="type-col">DATETIME</td><td class="size-col">-</td><td class="constraint-col">NOT NULL, DEFAULT CURRENT_TIMESTAMP, INDEX</td><td class="desc-col">When action occurred</td></tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="page-number">Page 20 of 23</div>
+</div>
+
+<!-- Page 21: login_attempt -->
+<div class="page content-page">
+    <div class="page-header">
+        <h2>login_attempt</h2>
+    </div>
+    
+    <div class="table-section">
+        <table>
+            <thead>
+                <tr>
+                    <th>Field Name</th>
+                    <th class="type-col">Data Type</th>
+                    <th class="size-col">Size</th>
+                    <th class="constraint-col">Constraints</th>
+                    <th class="desc-col">Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="pk"><td>id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">PRIMARY KEY, AUTO_INCREMENT</td><td class="desc-col">Attempt record unique identifier</td></tr>
+                <tr><td>email</td><td class="type-col">VARCHAR</td><td class="size-col">255</td><td class="constraint-col">NOT NULL, INDEX</td><td class="desc-col">User email attempting login</td></tr>
+                <tr><td>ip_address</td><td class="type-col">VARCHAR</td><td class="size-col">50</td><td class="constraint-col">NULL</td><td class="desc-col">IP address of login attempt</td></tr>
+                <tr><td>attempted_at</td><td class="type-col">DATETIME</td><td class="size-col">-</td><td class="constraint-col">NOT NULL, DEFAULT CURRENT_TIMESTAMP, INDEX</td><td class="desc-col">When login was attempted</td></tr>
+                <tr><td>success</td><td class="type-col">BOOLEAN</td><td class="size-col">-</td><td class="constraint-col">DEFAULT FALSE</td><td class="desc-col">Login success/failure flag</td></tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="page-number">Page 21 of 23</div>
+</div>
+
+<!-- Page 22: faq_info -->
+<div class="page content-page">
+    <div class="page-header">
+        <h2>faq_info</h2>
+    </div>
+    
+    <div class="table-section">
+        <table>
+            <thead>
+                <tr>
+                    <th>Field Name</th>
+                    <th class="type-col">Data Type</th>
+                    <th class="size-col">Size</th>
+                    <th class="constraint-col">Constraints</th>
+                    <th class="desc-col">Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="pk"><td>id</td><td class="type-col">INTEGER</td><td class="size-col">-</td><td class="constraint-col">PRIMARY KEY, AUTO_INCREMENT</td><td class="desc-col">Message/Contact record unique identifier</td></tr>
+                <tr><td>name</td><td class="type-col">VARCHAR</td><td class="size-col">255</td><td class="constraint-col">NULL</td><td class="desc-col">Sender name</td></tr>
+                <tr><td>email</td><td class="type-col">VARCHAR</td><td class="size-col">255</td><td class="constraint-col">NULL</td><td class="desc-col">Sender email address</td></tr>
+                <tr><td>subject</td><td class="type-col">VARCHAR</td><td class="size-col">500</td><td class="constraint-col">NULL</td><td class="desc-col">Message subject</td></tr>
+                <tr><td>message</td><td class="type-col">TEXT</td><td class="size-col">-</td><td class="constraint-col">NULL</td><td class="desc-col">Message content</td></tr>
+                <tr><td>created_at</td><td class="type-col">DATETIME</td><td class="size-col">-</td><td class="constraint-col">DEFAULT CURRENT_TIMESTAMP</td><td class="desc-col">When message was submitted</td></tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="page-number">Page 22 of 23</div>
+</div>
+
+<!-- Page 23: Summary -->
+<div class="page content-page">
+    <div style="display: flex; flex-direction: column; height: 100%; justify-content: center; align-items: center; text-align: center;">
+        <h2 style="color: #1a5490; margin-bottom: 20px; font-size: 18px;">Data Dictionary Complete</h2>
+        <p style="color: #666; margin: 10px 0;">✓ All 21 tables documented</p>
+        <p style="color: #666; margin: 10px 0;">✓ Field Name, Data Type, Size, Constraints, Description</p>
+        <p style="color: #666; margin: 10px 0;">✓ Primary Keys (PK) marked in yellow</p>
+        <p style="color: #666; margin: 10px 0;">✓ Foreign Keys (FK) marked in blue</p>
+        <p style="color: #999; margin-top: 30px; font-size: 11px;">A4 Format - One Table Per Page<br/>Generated: 2026<br/>Total Pages: 23</p>
+    </div>
+</div>
+
+</body>
+</html>

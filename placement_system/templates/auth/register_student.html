@@ -1,0 +1,108 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h4 class="card-title mb-4">Student Registration</h4>
+                <p class="text-muted mb-4">Create your account. You can complete your profile details after registration.</p>
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Full Name *</label>
+                        <input name="name" class="form-control" placeholder="Enter your full name" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Email Address *</label>
+                        <input name="email" type="email" class="form-control" placeholder="your.email@example.com" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Phone Number *</label>
+                        <input name="phone" type="tel" class="form-control" placeholder="10-digit mobile number" pattern="[0-9]{10}" required>
+                        <div class="form-text">Enter 10-digit mobile number</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Password *</label>
+                        <input name="password" id="regPassword" type="password" class="form-control" required>
+                        <div class="form-text">
+                            <small>Password must contain:</small>
+                            <ul class="list-unstyled mb-0 mt-1" style="font-size: 0.85rem;">
+                                <li><i class="fa-solid fa-check text-muted" id="req-length"></i> At least 8 characters</li>
+                                <li><i class="fa-solid fa-check text-muted" id="req-uppercase"></i> One uppercase letter</li>
+                                <li><i class="fa-solid fa-check text-muted" id="req-lowercase"></i> One lowercase letter</li>
+                                <li><i class="fa-solid fa-check text-muted" id="req-number"></i> One number</li>
+                            </ul>
+                        </div>
+                        <div class="invalid-feedback"></div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">Confirm Password *</label>
+                        <input name="confirm_password" id="regConfirmPassword" type="password" class="form-control" required>
+                        <div class="invalid-feedback"></div>
+                    </div>
+
+                    {% if error %}
+                    <div class="alert alert-danger">{{ error }}</div>
+                    {% endif %}
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">Create Account</button>
+                    </div>
+                    
+                    <div class="alert alert-info mt-3">
+                        <i class="fa-solid fa-info-circle"></i> <strong>Next Step:</strong> After registration, complete your academic details and skills in your profile to apply for jobs.
+                    </div>
+                    
+                    <p class="text-center mt-3 mb-0">
+                        Already have an account? <a href="{{ url_for('auth.login') }}">Login</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Live password requirements indicator for registration
+document.addEventListener('DOMContentLoaded', () => {
+    const passwordField = document.getElementById('regPassword');
+    const confirmField = document.getElementById('regConfirmPassword');
+    
+    if (passwordField) {
+        passwordField.addEventListener('input', () => {
+            const password = passwordField.value;
+            
+            // Check each requirement
+            const hasLength = password.length >= 8;
+            const hasUppercase = /[A-Z]/.test(password);
+            const hasLowercase = /[a-z]/.test(password);
+            const hasNumber = /[0-9]/.test(password);
+            
+            // Update visual indicators
+            updateRequirement('req-length', hasLength);
+            updateRequirement('req-uppercase', hasUppercase);
+            updateRequirement('req-lowercase', hasLowercase);
+            updateRequirement('req-number', hasNumber);
+        });
+    }
+    
+    function updateRequirement(elementId, isMet) {
+        const element = document.getElementById(elementId);
+        if (element) {
+            if (isMet) {
+                element.classList.remove('text-muted');
+                element.classList.add('text-success');
+            } else {
+                element.classList.remove('text-success');
+                element.classList.add('text-muted');
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

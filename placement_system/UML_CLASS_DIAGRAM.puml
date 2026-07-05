@@ -1,0 +1,493 @@
+@startuml PlacementSystem_ClassDiagram
+!define ABSTRACT_COLOR #E1F5FF
+!define ENTITY_COLOR #FFF9E6
+!define ASSOCIATION_COLOR #F3E5F5
+!define SYSTEM_COLOR #E8F5E9
+
+skin rose
+skinparam classBackgroundColor ENTITY_COLOR
+skinparam classBorderColor #1a5490
+skinparam arrowColor #1a5490
+skinparam fontSize 8
+skinparam linetype ortho
+
+' ========== USER MANAGEMENT ENTITIES ==========
+
+class User <<entity,ENTITY_COLOR>> {
+    - id: INTEGER [PK]
+    - name: VARCHAR(120)
+    - email: VARCHAR(255) [UNIQUE]
+    - password_hash: VARCHAR(255)
+    - role: VARCHAR(20)
+    - approved: BOOLEAN
+    - is_active: BOOLEAN
+    - reset_token: VARCHAR(100)
+    - reset_token_expiry: DATETIME
+    - must_change_password: BOOLEAN
+    - last_activity_at: DATETIME
+    - created_at: DATETIME
+    - updated_at: DATETIME
+    --
+    + authenticate(email, password): boolean
+    + generateResetToken(): string
+    + validateResetToken(token): boolean
+    + changePassword(newPassword): void
+    + updateLastActivity(): void
+    + toggleActive(): void
+    + approveUser(): void
+}
+
+class StudentInfo <<entity,ENTITY_COLOR>> {
+    - id: INTEGER [PK]
+    - user_id: INTEGER [FK]
+    - branch: VARCHAR(120)
+    - year: INTEGER
+    - cgpa: FLOAT
+    - skills: TEXT
+    - soft_skills: TEXT
+    - street_address: VARCHAR(255)
+    - city: VARCHAR(100)
+    - state_province: VARCHAR(100)
+    - postal_code: VARCHAR(20)
+    - country: VARCHAR(100)
+    - phone: VARCHAR(20)
+    - university: VARCHAR(255)
+    - degree: VARCHAR(120)
+    - graduation_year: INTEGER
+    - percentage_10th: FLOAT
+    - board_10th: VARCHAR(120)
+    - year_10th: INTEGER
+    - percentage_12th: FLOAT
+    - board_12th: VARCHAR(120)
+    - year_12th: INTEGER
+    - work_authorization: VARCHAR(50)
+    - relocation_preference: VARCHAR(50)
+    - active_backlogs: INTEGER
+    - resume_filename: VARCHAR(255)
+    - placement_status: VARCHAR(50)
+    - created_at: DATETIME
+    - updated_at: DATETIME
+    --
+    + updateProfile(): void
+    + uploadResume(file): string
+    + calculateCGPA(): float
+    + checkEligibility(job): boolean
+    + addSkill(skill): void
+    + removeSkill(skill): void
+    + getApplications(): Application[]
+    + getSkillStrength(): integer
+    + isPlaced(): boolean
+}
+
+class CompanyInfo <<entity,ENTITY_COLOR>> {
+    - id: INTEGER [PK]
+    - user_id: INTEGER [FK]
+    - company_name: VARCHAR(255)
+    - phone: VARCHAR(20)
+    - contact_person_email: VARCHAR(255)
+    - company_type: VARCHAR(120)
+    - industry: VARCHAR(120)
+    - street_address: VARCHAR(255)
+    - city: VARCHAR(100)
+    - postal_code: VARCHAR(20)
+    - country: VARCHAR(100)
+    - hq_country: VARCHAR(120)
+    - hq_state: VARCHAR(120)
+    - domain_verified: BOOLEAN
+    - registration_id: VARCHAR(255)
+    - default_job_location: VARCHAR(255)
+    - work_model: VARCHAR(50)
+    - terms_accepted: BOOLEAN
+    - website: VARCHAR(255)
+    - description: TEXT
+    - status: VARCHAR(50)
+    - created_at: DATETIME
+    - updated_at: DATETIME
+    --
+    + verifyDomain(): boolean
+    + postJob(job): Job
+    + updateProfile(): void
+    + getJobs(): Job[]
+    + toggleStatus(): void
+    + addHRContact(contact): void
+    + acceptTerms(): void
+    + getApplications(): Application[]
+}
+
+' ========== JOB & APPLICATION ENTITIES ==========
+
+class JobInfo <<entity,ENTITY_COLOR>> {
+    - id: INTEGER [PK]
+    - company_id: INTEGER [FK]
+    - title: VARCHAR(255)
+    - required_skills: TEXT
+    - min_cgpa: FLOAT
+    - eligible_degrees: TEXT
+    - eligible_branches: TEXT
+    - min_skill_strength: INTEGER
+    - eligible_years: VARCHAR(50)
+    - max_backlogs: INTEGER
+    - min_percentage_10th: FLOAT
+    - min_percentage_12th: FLOAT
+    - graduation_year: INTEGER
+    - weight_cgpa: INTEGER
+    - weight_skills: INTEGER
+    - weight_branch: INTEGER
+    - weight_year: INTEGER
+    - weight_academics: INTEGER
+    - package_ctc: VARCHAR(100)
+    - description: TEXT
+    - job_type: VARCHAR(50)
+    - is_active: BOOLEAN
+    - is_approved: BOOLEAN
+    - created_at: DATETIME
+    - updated_at: DATETIME
+    --
+    + calculateStudentScore(student): float
+    + getRankedApplicants(): StudentInfo[]
+    + filterStudents(): StudentInfo[]
+    + deactivateJob(): void
+    + getApplications(): Application[]
+    + isStudentEligible(student): boolean
+    + updateRequirements(): void
+    + getRequiredSkills(): Skill[]
+}
+
+class ApplicationInfo <<entity,ENTITY_COLOR>> {
+    - id: INTEGER [PK]
+    - student_id: INTEGER [FK]
+    - job_id: INTEGER [FK]
+    - current_status: VARCHAR(50)
+    - linkedin_profile: VARCHAR(255)
+    - portfolio_url: VARCHAR(255)
+    - cover_letter: TEXT
+    - expected_salary: VARCHAR(100)
+    - availability_date: DATE
+    - additional_notes: TEXT
+    - applied_at: DATETIME
+    - updated_at: DATETIME
+    --
+    + submitApplication(): void
+    + updateStatus(status): void
+    + scheduleInterview(date, location): void
+    + getStatusHistory(): ApplicationStatusHistory[]
+    + withdraw(): void
+    + addFeedback(feedback): void
+    + isEligible(): boolean
+}
+
+class ApplicationStatusHistory <<entity,ENTITY_COLOR>> {
+    - id: INTEGER [PK]
+    - application_id: INTEGER [FK]
+    - status: VARCHAR(50)
+    - changed_by_user_id: INTEGER [FK]
+    - changed_at: DATETIME
+    - notes: TEXT
+    - interview_date: DATETIME
+    - interview_location: VARCHAR(255)
+    - feedback: TEXT
+    --
+    + recordStatusChange(): void
+    + scheduleInterview(): void
+    + recordFeedback(): void
+    + getTimeline(): ApplicationStatusHistory[]
+}
+
+class Placement <<entity,ENTITY_COLOR>> {
+    - id: INTEGER [PK]
+    - student_id: INTEGER [FK]
+    - company_id: INTEGER [FK]
+    - job_id: INTEGER [FK]
+    - package_offered: VARCHAR(100)
+    - status: VARCHAR(50)
+    - placement_date: DATETIME
+    - created_at: DATETIME
+    - updated_at: DATETIME
+    --
+    + recordPlacement(): void
+    + updatePackage(package): void
+    + generateOffer(): Document
+    + getPlacementDetails(): string
+}
+
+' ========== SKILL MANAGEMENT ENTITIES ==========
+
+class Skill <<entity,ENTITY_COLOR>> {
+    - id: INTEGER [PK]
+    - name: VARCHAR(100) [UNIQUE]
+    - category: VARCHAR(50)
+    - description: TEXT
+    - is_active: BOOLEAN
+    - created_at: DATETIME
+    --
+    + toggleActive(): void
+    + getStudentsWithSkill(): StudentInfo[]
+    + getJobsRequiringSkill(): JobInfo[]
+    + getQuestions(): QuizzesInfo[]
+}
+
+class StudentSkill <<entity,ENTITY_COLOR>> {
+    - id: INTEGER [PK]
+    - student_id: INTEGER [FK]
+    - skill_id: INTEGER [FK]
+    - proficiency_level: VARCHAR(50)
+    - certificate_filename: VARCHAR(255)
+    - years_of_experience: FLOAT
+    - last_used: DATE
+    - verified: BOOLEAN
+    - skill_strength_score: INTEGER
+    - created_at: DATETIME
+    - updated_at: DATETIME
+    --
+    + calculateStrengthScore(): integer
+    + uploadCertificate(file): string
+    + verifySkill(): void
+    + endorseSkill(student): void
+    + getEndorsements(): SkillEndorsement[]
+}
+
+class SkillEndorsement <<entity,ENTITY_COLOR>> {
+    - id: INTEGER [PK]
+    - student_skill_id: INTEGER [FK]
+    - endorsed_by_student_id: INTEGER [FK]
+    - endorsed_at: DATETIME
+    --
+    + recordEndorsement(): void
+    + countEndorsements(): integer
+}
+
+' ========== QUIZ & ASSESSMENT ENTITIES ==========
+
+class QuizzesInfo <<entity,ENTITY_COLOR>> {
+    - id: INTEGER [PK]
+    - skill_id: INTEGER [FK]
+    - question_text: TEXT
+    - option_a: VARCHAR(500)
+    - option_b: VARCHAR(500)
+    - option_c: VARCHAR(500)
+    - option_d: VARCHAR(500)
+    - correct_answer: VARCHAR(1)
+    - difficulty_level: VARCHAR(20)
+    - is_active: BOOLEAN
+    - created_at: DATETIME
+    --
+    + validateAnswer(answer): boolean
+    + getQuestion(): string
+    + toggleActive(): void
+    + getAttempts(): QuizzesInfoAttempt[]
+}
+
+class QuizzesInfoAttempt <<entity,ENTITY_COLOR>> {
+    - id: INTEGER [PK]
+    - student_id: INTEGER [FK]
+    - skill_id: INTEGER [FK]
+    - student_skill_id: INTEGER [FK]
+    - score: INTEGER
+    - passed: BOOLEAN
+    - answers: JSON
+    - attempted_at: DATETIME
+    --
+    + recordAttempt(): void
+    + calculateScore(): integer
+    + evaluateAnswers(): void
+    + isPassed(): boolean
+    + getResult(): string
+}
+
+' ========== REFERENCE ENTITIES ==========
+
+class Branch <<entity,ENTITY_COLOR>> {
+    - id: INTEGER [PK]
+    - code: VARCHAR(10) [UNIQUE]
+    - name: VARCHAR(255)
+    - description: TEXT
+    - is_active: BOOLEAN
+    --
+    + toggleActive(): void
+    + getStudents(): StudentInfo[]
+    + getEligibleJobs(): JobInfo[]
+}
+
+class CompanyHR <<entity,ENTITY_COLOR>> {
+    - id: INTEGER [PK]
+    - company_id: INTEGER [FK]
+    - name: VARCHAR(255)
+    - email: VARCHAR(255)
+    - phone: VARCHAR(20)
+    - designation: VARCHAR(120)
+    - is_primary: BOOLEAN
+    - is_active: BOOLEAN
+    - created_at: DATETIME
+    - updated_at: DATETIME
+    --
+    + updateContact(): void
+    + setAsPrimary(): void
+    + toggleActive(): void
+    + sendNotification(): void
+}
+
+' ========== ASSOCIATION ENTITIES ==========
+
+class StudentSkills <<association,ASSOCIATION_COLOR>> {
+    - student_id: INTEGER [FK, PK]
+    - skill_id: INTEGER [FK, PK]
+    - proficiency_level: VARCHAR(20)
+    - years_of_experience: FLOAT
+    - added_at: DATETIME
+    --
+    + addAssociation(): void
+    + removeAssociation(): void
+}
+
+class JobRequiredSkills <<association,ASSOCIATION_COLOR>> {
+    - job_id: INTEGER [FK, PK]
+    - skill_id: INTEGER [FK, PK]
+    - minimum_proficiency: VARCHAR(20)
+    - is_mandatory: BOOLEAN
+    --
+    + addRequirement(): void
+    + removeRequirement(): void
+    + isMandatory(): boolean
+}
+
+class JobEligibleBranches <<association,ASSOCIATION_COLOR>> {
+    - job_id: INTEGER [FK, PK]
+    - branch_id: INTEGER [FK, PK]
+    --
+    + addBranch(): void
+    + removeBranch(): void
+}
+
+' ========== SYSTEM ENTITIES ==========
+
+class Notification <<entity,SYSTEM_COLOR>> {
+    - id: INTEGER [PK]
+    - user_id: INTEGER [FK]
+    - title: VARCHAR(255)
+    - message: TEXT
+    - type: VARCHAR(50)
+    - is_read: BOOLEAN
+    - link: VARCHAR(500)
+    - created_at: DATETIME
+    --
+    + markAsRead(): void
+    + markAsUnread(): void
+    + deleteNotification(): void
+    + getUnreadCount(): integer
+}
+
+class AuditLog <<entity,SYSTEM_COLOR>> {
+    - id: INTEGER [PK]
+    - user_id: INTEGER [FK]
+    - action: VARCHAR(100)
+    - resource_type: VARCHAR(50)
+    - resource_id: INTEGER
+    - details: TEXT
+    - ip_address: VARCHAR(45)
+    - user_agent: TEXT
+    - created_at: DATETIME
+    --
+    + logAction(action): void
+    + getActionHistory(): AuditLog[]
+    + generateReport(): string
+}
+
+class LoginAttempt <<entity,SYSTEM_COLOR>> {
+    - id: INTEGER [PK]
+    - email: VARCHAR(255)
+    - ip_address: VARCHAR(50)
+    - attempted_at: DATETIME
+    - success: BOOLEAN
+    --
+    + recordAttempt(email, success): void
+    + getFailedAttempts(email): integer
+    + isLockedOut(email): boolean
+}
+
+class FaqInfo <<entity,SYSTEM_COLOR>> {
+    - id: INTEGER [PK]
+    - name: VARCHAR(255)
+    - email: VARCHAR(255)
+    - subject: VARCHAR(500)
+    - message: TEXT
+    - created_at: DATETIME
+    --
+    + submitMessage(): void
+    + sendReply(reply): void
+    + markResolved(): void
+}
+
+' ========== RELATIONSHIPS ==========
+
+User "1" --> "0..*" StudentInfo : has
+User "1" --> "0..*" CompanyInfo : has
+User "1" --> "0..*" AuditLog : performs
+User "1" --> "0..*" Notification : receives
+User "1" --> "0..*" LoginAttempt : attempts
+
+StudentInfo "1" --> "0..*" ApplicationInfo : submits
+StudentInfo "1" --> "0..*" StudentSkill : has
+StudentInfo "1" --> "0..*" QuizzesInfoAttempt : takes
+StudentInfo "1" --> "0..*" Placement : placed
+StudentInfo "1" --> "0..*" SkillEndorsement : gives
+
+CompanyInfo "1" --> "0..*" JobInfo : posts
+CompanyInfo "1" --> "0..*" CompanyHR : has
+CompanyInfo "1" --> "0..*" Placement : places
+
+JobInfo "1" --> "0..*" ApplicationInfo : receives
+JobInfo "1" --> "0..*" Placement : results
+JobInfo "0..*" --> "0..*" Skill : requires
+JobInfo "0..*" --> "0..*" Branch : eligible
+
+ApplicationInfo "1" --> "0..*" ApplicationStatusHistory : has
+ApplicationInfo "1" ..> "0..*" Placement : converts_to
+
+Skill "1" --> "0..*" StudentSkill : assessed_by
+Skill "1" --> "0..*" QuizzesInfo : contains
+
+StudentSkill "1" --> "0..*" SkillEndorsement : receives
+StudentSkill "1" --> "0..*" QuizzesInfoAttempt : measured_by
+
+QuizzesInfo "1" --> "0..*" QuizzesInfoAttempt : attempted
+
+StudentSkills "0..*" --> "1" StudentInfo : association
+StudentSkills "0..*" --> "1" Skill : association
+
+JobRequiredSkills "0..*" --> "1" JobInfo : defines
+JobRequiredSkills "0..*" --> "1" Skill : requires
+
+JobEligibleBranches "0..*" --> "1" JobInfo : specifies
+JobEligibleBranches "0..*" --> "1" Branch : eligible
+
+note right of User
+  Authentication & Authorization
+  Manages all user accounts
+  Tracks login activities
+end note
+
+note right of StudentInfo
+  Student Profile Management
+  Tracks academic progress
+  Manages skill endorsements
+end note
+
+note right of JobInfo
+  Job Posting Management
+  Scoring & Ranking
+  Eligibility Checks
+end note
+
+note right of ApplicationInfo
+  Application Tracking
+  Interview Scheduling
+  Feedback Management
+end note
+
+note right of Skill
+  Skill Assessment System
+  Quiz-based evaluation
+  Proficiency tracking
+end note
+
+@enduml

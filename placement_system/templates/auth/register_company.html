@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10 col-lg-9">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h4 class="card-title mb-4">Company / Recruiter Registration</h4>
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    
+                    <!-- Company Information Section -->
+                    <h6 class="mb-3 text-muted">Company Information</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Legal Company Name *</label>
+                            <input name="company_name" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Company Website</label>
+                            <input name="website" class="form-control" placeholder="https://example.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Company Type *</label>
+                            <select name="company_type" class="form-control" required>
+                                <option value="">Select Type</option>
+                                <option value="Product">Product-based</option>
+                                <option value="Services">Services-based</option>
+                                <option value="Startup">Startup</option>
+                                <option value="MNC">MNC</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Industry Segment *</label>
+                            <select name="industry" class="form-control" required>
+                                <option value="">Select Industry</option>
+                                <option value="IT">IT / Software</option>
+                                <option value="Finance">Finance / Banking</option>
+                                <option value="Healthcare">Healthcare</option>
+                                <option value="Consulting">Consulting</option>
+                                <option value="Manufacturing">Manufacturing</option>
+                                <option value="E-commerce">E-commerce</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">About Company / Job Domains</label>
+                            <textarea name="description" class="form-control" rows="3" placeholder="Brief description of company and domains where you hire"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Location Information Section -->
+                    <h6 class="mb-3 text-muted">Headquarters Location</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-12">
+                            <label class="form-label">Street Address *</label>
+                            <input name="street_address" class="form-control" placeholder="e.g., 123 Business Park, Tech Street" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">City *</label>
+                            <input name="city" class="form-control" placeholder="e.g., Bangalore" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Postal Code *</label>
+                            <input name="postal_code" class="form-control" placeholder="e.g., 560001" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Country *</label>
+                            <input name="country" class="form-control" placeholder="India" value="India" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Headquarters State/Region</label>
+                            <input name="hq_state" class="form-control" placeholder="Karnataka / California / etc.">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Default Job Location(s) *</label>
+                            <input name="default_job_location" class="form-control" placeholder="Bangalore, Mumbai, Delhi" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Work Model *</label>
+                            <select name="work_model" class="form-control" required>
+                                <option value="">Select Work Model</option>
+                                <option value="Onsite">Onsite</option>
+                                <option value="Hybrid">Hybrid</option>
+                                <option value="Remote">Remote</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Hidden field for backwards compatibility -->
+                    <input type="hidden" name="hq_country" id="hq_country" value="India">
+
+                    <!-- Contact Information Section -->
+                    <h6 class="mb-3 text-muted">Primary Contact Information</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Contact Person Name *</label>
+                            <input name="contact_name" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number *</label>
+                            <input name="phone" type="tel" class="form-control" placeholder="10-digit number" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Company Email (Domain Email) *</label>
+                            <input name="email" type="email" class="form-control" placeholder="example@company.com" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Contact Person Email *</label>
+                            <input name="contact_person_email" type="email" class="form-control" placeholder="Name@company.com" required>
+                        </div>
+                    </div>
+
+                    <!-- Verification Section -->
+                    <h6 class="mb-3 text-muted">Verification Details</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Registration ID (GST / VAT / EIN / etc.)</label>
+                            <input name="registration_id" class="form-control" placeholder="Your registration number">
+                        </div>
+                    </div>
+
+                    <!-- Account Information Section -->
+                    <h6 class="mb-3 text-muted">Account Information</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-12">
+                            <label class="form-label">Password *</label>
+                            <input name="password" id="companyPassword" type="password" class="form-control" required>
+                            <div class="form-text">
+                                <small>Password must contain:</small>
+                                <ul class="list-unstyled mb-0 mt-1" style="font-size: 0.85rem;">
+                                    <li><i class="fa-solid fa-check text-muted" id="comp-req-length"></i> At least 8 characters</li>
+                                    <li><i class="fa-solid fa-check text-muted" id="comp-req-uppercase"></i> One uppercase letter</li>
+                                    <li><i class="fa-solid fa-check text-muted" id="comp-req-lowercase"></i> One lowercase letter</li>
+                                    <li><i class="fa-solid fa-check text-muted" id="comp-req-number"></i> One number</li>
+                                </ul>
+                            </div>
+                            <div class="invalid-feedback"></div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Confirm Password *</label>
+                            <input name="confirm_password" id="companyConfirmPassword" type="password" class="form-control" required>
+                            <div class="invalid-feedback"></div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info alert-sm" role="alert">
+                        <small>Note: Your company registration will be verified by our admin team. Verification via domain email and registration ID is required.</small>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 mt-3">Register Company</button>
+                    <p class="text-center mt-3 text-muted">
+                        Already have an account? <a href="{{ url_for('auth.login') }}">Login here</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Live password requirements indicator for company registration
+document.addEventListener('DOMContentLoaded', () => {
+    const passwordField = document.getElementById('companyPassword');
+    
+    if (passwordField) {
+        passwordField.addEventListener('input', () => {
+            const password = passwordField.value;
+            
+            // Check each requirement
+            const hasLength = password.length >= 8;
+            const hasUppercase = /[A-Z]/.test(password);
+            const hasLowercase = /[a-z]/.test(password);
+            const hasNumber = /[0-9]/.test(password);
+            
+            // Update visual indicators
+            updateRequirement('comp-req-length', hasLength);
+            updateRequirement('comp-req-uppercase', hasUppercase);
+            updateRequirement('comp-req-lowercase', hasLowercase);
+            updateRequirement('comp-req-number', hasNumber);
+        });
+    }
+    
+    function updateRequirement(elementId, isMet) {
+        const element = document.getElementById(elementId);
+        if (element) {
+            if (isMet) {
+                element.classList.remove('text-muted');
+                element.classList.add('text-success');
+            } else {
+                element.classList.remove('text-success');
+                element.classList.add('text-muted');
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

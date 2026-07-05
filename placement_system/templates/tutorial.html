@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="mb-4">
+    <div class="container-fluid">
+        <div class="p-4 p-md-5 rounded-4 text-white" style="background: linear-gradient(135deg, #0d6efd 0%, #198754 100%);">
+            <h1 class="fw-bold mb-3">Getting Started Tutorial</h1>
+            <p class="lead mb-0">
+                New to the portal? Follow these guided steps to complete registration and start using the platform with confidence.
+            </p>
+            {% if show_skip %}
+            <div class="mt-4 d-flex gap-2 flex-wrap">
+                <form method="POST" action="{{ url_for('auth.skip_tutorial') }}" class="mb-0">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-light fw-bold">
+                        <i class="fa-solid fa-forward me-2"></i>Skip Tutorial
+                    </button>
+                </form>
+                <form method="POST" action="{{ url_for('auth.skip_tutorial') }}" class="mb-0">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-outline-light fw-bold">
+                        <i class="fa-solid fa-check me-2"></i>Done, Continue to Dashboard
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="container-fluid">
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <h3 class="fw-bold mb-3"><i class="fa-solid fa-user-graduate text-primary me-2"></i>Student: First 5 Steps</h3>
+                        <ol class="mb-0 ps-3">
+                            <li class="mb-3">
+                                <strong>Create account:</strong> Open
+                                <a href="{{ url_for('auth.register_student') }}">Student Registration</a>
+                                and fill your basic details.
+                            </li>
+                            <li class="mb-3">
+                                <strong>Complete profile:</strong> Add university, degree, branch, year, CGPA, and contact details.
+                            </li>
+                            <li class="mb-3">
+                                <strong>Upload resume:</strong> Upload PDF/DOC/DOCX only. Keep file size under the allowed limit.
+                            </li>
+                            <li class="mb-3">
+                                <strong>Add skills:</strong> Use the Skills page and keep your technical and soft skills updated.
+                            </li>
+                            <li>
+                                <strong>Apply for jobs:</strong> Visit Jobs, check eligibility, and track status in My Applications.
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <h3 class="fw-bold mb-3"><i class="fa-solid fa-building text-success me-2"></i>Recruiter: First 5 Steps</h3>
+                        <ol class="mb-0 ps-3">
+                            <li class="mb-3">
+                                <strong>Create company account:</strong> Open
+                                <a href="{{ url_for('auth.register_company') }}">Recruiter Registration</a>
+                                and complete organization details.
+                            </li>
+                            <li class="mb-3">
+                                <strong>Set company profile:</strong> Add website, contact email, location, and company description.
+                            </li>
+                            <li class="mb-3">
+                                <strong>Wait for admin approval:</strong> You can log in after verification is completed.
+                            </li>
+                            <li class="mb-3">
+                                <strong>Post jobs:</strong> Add role title, required skills, eligible branches, and minimum CGPA.
+                            </li>
+                            <li>
+                                <strong>Review applicants:</strong> Shortlist students, schedule interviews, and update application status.
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="container-fluid">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="fw-bold mb-3"><i class="fa-solid fa-triangle-exclamation text-warning me-2"></i>Common Mistakes and Fixes</h3>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-3" style="background: #fff8e1; border: 1px solid #ffe082;">
+                            <strong>Cannot log in after signup?</strong>
+                            <p class="mb-0 text-muted small">Check email/password and confirm whether your account is approved by admin.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-3" style="background: #fff8e1; border: 1px solid #ffe082;">
+                            <strong>Apply button not available?</strong>
+                            <p class="mb-0 text-muted small">Complete profile and ensure your CGPA/branch meets job eligibility criteria.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-3" style="background: #fff8e1; border: 1px solid #ffe082;">
+                            <strong>Resume upload failing?</strong>
+                            <p class="mb-0 text-muted small">Use PDF/DOC/DOCX and keep file size within the platform limit.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-3" style="background: #fff8e1; border: 1px solid #ffe082;">
+                            <strong>Job post not visible to students?</strong>
+                            <p class="mb-0 text-muted small">Confirm your company is approved and the job is active and approved.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="container-fluid">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="fw-bold mb-3"><i class="fa-solid fa-circle-question text-info me-2"></i>Quick FAQ</h3>
+                <div class="accordion" id="tutorialFaq">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="faq1head">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1" aria-expanded="true" aria-controls="faq1">
+                                Do I need to complete all profile fields?
+                            </button>
+                        </h2>
+                        <div id="faq1" class="accordion-collapse collapse show" aria-labelledby="faq1head" data-bs-parent="#tutorialFaq">
+                            <div class="accordion-body">Complete all mandatory fields first. More complete profiles generally get better matching and visibility.</div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="faq2head">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2" aria-expanded="false" aria-controls="faq2">
+                                How do students track application progress?
+                            </button>
+                        </h2>
+                        <div id="faq2" class="accordion-collapse collapse" aria-labelledby="faq2head" data-bs-parent="#tutorialFaq">
+                            <div class="accordion-body">Open the student dashboard and go to My Applications to view status updates like Applied, Shortlisted, Interview, Rejected, or Selected.</div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="faq3head">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3" aria-expanded="false" aria-controls="faq3">
+                                How do recruiters shortlist applicants?
+                            </button>
+                        </h2>
+                        <div id="faq3" class="accordion-collapse collapse" aria-labelledby="faq3head" data-bs-parent="#tutorialFaq">
+                            <div class="accordion-body">Go to company applications, review student details, and update status to shortlist or schedule interviews.</div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="faq4head">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4" aria-expanded="false" aria-controls="faq4">
+                                I am stuck. Where can I ask for help?
+                            </button>
+                        </h2>
+                        <div id="faq4" class="accordion-collapse collapse" aria-labelledby="faq4head" data-bs-parent="#tutorialFaq">
+                            <div class="accordion-body">Use the contact page to submit your issue. Include your role and a screenshot for faster support.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mb-4">
+    <div class="container-fluid">
+        <div class="card border-0 shadow-sm" style="background: #f0f7ff;">
+            <div class="card-body p-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+                <div>
+                    <h4 class="fw-bold mb-2">Need More Help?</h4>
+                    <p class="mb-0 text-muted">Still confused? Reach out from the contact page and our team will guide you.</p>
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a class="btn btn-primary" href="{{ url_for('contact') }}">
+                        <i class="fa-solid fa-envelope me-2"></i>Contact Support
+                    </a>
+                    <a class="btn btn-outline-primary" href="{{ url_for('auth.login') }}">
+                        <i class="fa-solid fa-right-to-bracket me-2"></i>Go to Login
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

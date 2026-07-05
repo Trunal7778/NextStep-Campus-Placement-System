@@ -1,0 +1,35 @@
+{% extends "emails/base.html" %}
+
+{% block content %}
+<h2>Welcome to UpsidePath Placement Portal!</h2>
+
+<p>Dear {{ user_name }},</p>
+
+<p>Thank you for registering with UpsidePath Technologies Placement Management System. Your account has been successfully created!</p>
+
+<div class="info-box">
+    <strong>Account Details:</strong><br>
+    Email: {{ user_email }}<br>
+    Role: {{ user_role|title }}<br>
+    Status: Pending Approval
+</div>
+
+<p>Your account is currently under review by our administrators. You will receive a notification once your account is approved.</p>
+
+<p><strong>What's Next?</strong></p>
+<ul>
+    <li>Complete your profile information</li>
+    <li>Upload your resume (for students)</li>
+    <li>Wait for admin approval</li>
+    <li>Start exploring opportunities!</li>
+</ul>
+
+<div style="text-align: center;">
+    <a href="{{ login_url }}" class="button">Login to Your Account</a>
+</div>
+
+<p>If you have any questions or need assistance, please don't hesitate to contact us.</p>
+
+<p>Best regards,<br>
+<strong>UpsidePath Technologies Team</strong></p>
+{% endblock %}

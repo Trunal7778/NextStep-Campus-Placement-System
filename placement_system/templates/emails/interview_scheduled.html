@@ -1,0 +1,41 @@
+{% extends "emails/base.html" %}
+
+{% block content %}
+<h2>Interview Scheduled</h2>
+
+<p>Dear {{ student_name }},</p>
+
+<p>You have been scheduled for an interview with <strong>{{ company_name }}</strong> for the position of <strong>{{ job_title }}</strong>.</p>
+
+<div class="info-box">
+    <strong>Interview Details:</strong><br>
+    Company: {{ company_name }}<br>
+    Position: {{ job_title }}<br>
+    Date & Time: {{ interview_date }}<br>
+    Location: {{ interview_location }}<br>
+    {% if interview_mode %}Mode: {{ interview_mode }}{% endif %}
+</div>
+
+{% if interview_notes %}
+<p><strong>Additional Instructions:</strong></p>
+<p>{{ interview_notes }}</p>
+{% endif %}
+
+<p><strong>Preparation Tips:</strong></p>
+<ul>
+    <li>Review the job description and company profile</li>
+    <li>Prepare your resume and relevant documents</li>
+    <li>Arrive 10-15 minutes early</li>
+    <li>Dress professionally</li>
+    <li>Research common interview questions</li>
+</ul>
+
+<div style="text-align: center;">
+    <a href="{{ application_url }}" class="button">View Application</a>
+</div>
+
+<p>Good luck with your interview!</p>
+
+<p>Best regards,<br>
+<strong>UpsidePath Technologies Team</strong></p>
+{% endblock %}

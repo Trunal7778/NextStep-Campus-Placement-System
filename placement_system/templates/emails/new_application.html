@@ -1,0 +1,36 @@
+{% extends "emails/base.html" %}
+
+{% block content %}
+<h2>New Application Received</h2>
+
+<p>Dear {{ company_name }} Team,</p>
+
+<p>You have received a new application for the position of <strong>{{ job_title }}</strong>.</p>
+
+<div class="info-box">
+    <strong>Applicant Details:</strong><br>
+    Name: {{ student_name }}<br>
+    Email: {{ student_email }}<br>
+    Branch: {{ student_branch }}<br>
+    CGPA: {{ student_cgpa }}<br>
+    Year: {{ student_year }}
+</div>
+
+<p><strong>Application Summary:</strong></p>
+<ul>
+    <li>Applied on: {{ applied_date }}</li>
+    <li>Status: Under Review</li>
+    {% if student_skills %}
+    <li>Skills: {{ student_skills|join(', ') }}</li>
+    {% endif %}
+</ul>
+
+<div style="text-align: center;">
+    <a href="{{ application_url }}" class="button">Review Application</a>
+</div>
+
+<p>You can review the application, view the candidate's profile, and take appropriate action from your dashboard.</p>
+
+<p>Best regards,<br>
+<strong>UpsidePath Technologies Team</strong></p>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-3">
+  <h4 class="mb-0">Analytics</h4>
+  <p class="text-muted small mb-0">Placement insights and visualizations.</p>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm p-3 h-100">
+      <p class="text-muted small mb-1">Total Students</p>
+      <h4 class="fw-bold mb-0">{{ stats.students }}</h4>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm p-3 h-100">
+      <p class="text-muted small mb-1">Total Companies</p>
+      <h4 class="fw-bold mb-0">{{ stats.companies }}</h4>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm p-3 h-100">
+      <p class="text-muted small mb-1">Jobs</p>
+      <h4 class="fw-bold mb-0">{{ stats.jobs }}</h4>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm p-3 h-100">
+      <p class="text-muted small mb-1">Applications</p>
+      <h4 class="fw-bold mb-0">{{ stats.applications }}</h4>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm p-3 h-100">
+      <p class="text-muted small mb-1">Placed</p>
+      <h4 class="fw-bold mb-1 text-success">{{ placement_stats.overview.placed }}</h4>
+      <p class="text-muted small mb-0">Unplaced: {{ placement_stats.overview.unplaced }}</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm p-3 h-100">
+      <p class="text-muted small mb-1">Pipeline</p>
+      <div class="d-flex justify-content-between small text-muted">
+        <span>Applied</span><span>{{ pipeline.stages.applied }}</span>
+      </div>
+      <div class="d-flex justify-content-between small text-muted">
+        <span>Shortlisted</span><span>{{ pipeline.stages.shortlisted }}</span>
+      </div>
+      <div class="d-flex justify-content-between small text-muted">
+        <span>Interviewed</span><span>{{ pipeline.stages.interviewed }}</span>
+      </div>
+      <div class="d-flex justify-content-between small text-muted">
+        <span>Selected</span><span>{{ pipeline.stages.selected }}</span>
+      </div>
+      <div class="mt-2 small">Overall Success: {{ pipeline.conversion_rates.overall_success_rate }}%</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm p-3 h-100">
+      <p class="text-muted small mb-1">Offers</p>
+      <div class="d-flex justify-content-between small text-muted">
+        <span>Offer Extended</span><span>{{ pipeline.stages.offer_extended }}</span>
+      </div>
+      <div class="d-flex justify-content-between small text-muted">
+        <span>Offer Accepted</span><span>{{ pipeline.stages.offer_accepted }}</span>
+      </div>
+      <div class="d-flex justify-content-between small text-muted">
+        <span>Joined</span><span>{{ pipeline.stages.joined }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm p-3">
+      <h6 class="fw-bold">Placed vs Unplaced</h6>
+      <canvas id="chartPlaced" style="max-height:260px"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm p-3">
+      <h6 class="fw-bold">Company-wise Hiring</h6>
+      <canvas id="chartCompany" style="max-height:260px"></canvas>
+    </div>
+  </div>
+  <div class="col-12">
+    <div class="card border-0 shadow-sm p-3">
+      <h6 class="fw-bold">Applications by Branch</h6>
+      <canvas id="chartBranch" style="max-height:260px"></canvas>
+    </div>
+  </div>
+  <div class="col-12">
+    <div class="card border-0 shadow-sm p-3">
+      <h6 class="fw-bold">Packages</h6>
+      <canvas id="chartPackages" style="max-height:260px"></canvas>
+    </div>
+  </div>
+</div>
+
+<script nonce="{{ csp_nonce() }}">
+  document.addEventListener('DOMContentLoaded', ()=>{ loadAnalytics('{{ url_for('admin.analytics_data') }}'); });
+</script>
+
+{% endblock %}

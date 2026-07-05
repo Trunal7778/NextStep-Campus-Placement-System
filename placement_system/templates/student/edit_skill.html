@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Header Section -->
+<div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 10px; margin-bottom: 30px;">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="mb-1 fw-bold">✏️ Edit Skill: {{ student_skill.skill.name }}</h2>
+            <p class="mb-0">Update your proficiency and experience details</p>
+        </div>
+        <a class="btn btn-light fw-bold" href="{{ url_for('student.manage_skills') }}">← Back to Skills</a>
+    </div>
+</div>
+
+<!-- Current Skill Details (without scoring) -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm" style="border-radius: 10px;">
+            <div class="card-body text-center">
+                <h5 class="mb-3">Current Skill Details</h5>
+                <div class="d-flex justify-content-center align-items-center gap-3">
+                    <div class="display-6 fw-bold text-primary">{{ student_skill.skill.name }}</div>
+                    <div class="text-start">
+                        <span class="badge bg-{{ 'success' if student_skill.proficiency_level == 'Expert' else 'info' if student_skill.proficiency_level == 'Advanced' else 'primary' if student_skill.proficiency_level == 'Intermediate' else 'secondary' }} fs-5">
+                            {{ student_skill.proficiency_level }}
+                        </span>
+                        <p class="text-muted mb-0 mt-2">
+                            <strong>Experience:</strong> {{ student_skill.years_of_experience or 0 }} years
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+</div>
+
+<!-- Edit Skill Form -->
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card border-0 shadow-sm" style="border-radius: 10px;">
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('student.update_skill', skill_id=student_skill.id) }}" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    
+                    <!-- Proficiency Level -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">
+                            ⭐ Proficiency Level *
+                        </label>
+                        <select name="proficiency_level" class="form-select form-select-lg" required>
+                            <option value="Beginner" {% if student_skill.proficiency_level == 'Beginner' %}selected{% endif %}>
+                                Beginner (10 pts) - Just starting out
+                            </option>
+                            <option value="Intermediate" {% if student_skill.proficiency_level == 'Intermediate' %}selected{% endif %}>
+                                Intermediate (25 pts) - Comfortable with basics
+                            </option>
+                            <option value="Advanced" {% if student_skill.proficiency_level == 'Advanced' %}selected{% endif %}>
+                                Advanced (35 pts) - Strong expertise
+                            </option>
+                            <option value="Expert" {% if student_skill.proficiency_level == 'Expert' %}selected{% endif %}>
+                                Expert (40 pts) - Master level
+                            </option>
+                        </select>
+                        
+                    </div>
+
+                    <!-- Years of Experience -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold"><i class="fa-solid fa-calendar"></i> Experience (Years)</label>
+                            <input type="number"
+                                   min="0"
+                                   max="50"
+                                   name="years_of_experience_years"
+                                   class="form-control form-control-lg"
+                                   value="{{ (student_skill.years_of_experience // 1)|int if student_skill.years_of_experience is not none else '' }}"
+                                   placeholder="e.g., 1">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold"><i class="fa-solid fa-calendar"></i> Experience (Months)</label>
+                            <input type="number"
+                                   min="0"
+                                   max="11"
+                                   name="years_of_experience_months"
+                                   class="form-control form-control-lg"
+                                   value="{{ ((student_skill.years_of_experience - (student_skill.years_of_experience // 1)) * 12)|round|int if student_skill.years_of_experience is not none else '' }}"
+                                   placeholder="e.g., 6">
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Certificate Section -->
+                    <h5 class="mb-3 text-primary"><i class="fa-solid fa-certificate"></i> Certification Details</h5>
+                    
+                    <!-- Certificate Issuer -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">
+                            <i class="fa-solid fa-building"></i> Certificate Issuer
+                        </label>
+                        <input type="text" 
+                               name="certificate_issuer" 
+                               class="form-control form-control-lg" 
+                               value="{{ student_skill.certificate_issuer or '' }}" 
+                               placeholder="e.g., Coursera, Udemy, Microsoft, AWS">
+                        
+                    </div>
+
+                    <!-- Certificate Issue Date -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">
+                            <i class="fa-solid fa-calendar"></i> Certificate Issue Date
+                        </label>
+                        <input type="date" 
+                               name="certificate_issue_date" 
+                               class="form-control form-control-lg" 
+                               value="{% if student_skill.certificate_issue_date %}{{ student_skill.certificate_issue_date.strftime('%Y-%m-%d') }}{% endif %}"
+                               max="{{ today }}">
+                    </div>
+
+                    <!-- Certificate Upload -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">
+                            <i class="fa-solid fa-file-alt"></i> Upload Certificate (PDF)
+                        </label>
+                        {% if student_skill.certificate_filename %}
+                        <div class="alert alert-info d-flex align-items-center gap-2 mb-2">
+                            <i class="fa-solid fa-check-circle"></i>
+                            <div>
+                                <strong>Current Certificate:</strong> {{ student_skill.certificate_filename }}
+                                <br>
+                                <small>Upload a new file to replace it</small>
+                            </div>
+                        </div>
+                        {% endif %}
+                        <input type="file" 
+                               name="certificate" 
+                               accept="application/pdf" 
+                               class="form-control form-control-lg">
+                        <small class="text-muted">Only PDF files are accepted. Max file size: 5MB</small>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Notes -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">
+                            <i class="fa-solid fa-pencil-alt"></i> Notes / Additional Details
+                        </label>
+                        <textarea name="notes" 
+                                  class="form-control" 
+                                  rows="4" 
+                                  placeholder="Add any additional information about your experience with this skill...">{{ student_skill.notes or '' }}</textarea>
+                        <small class="text-muted">Optional: Projects, achievements, or specific areas of expertise</small>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex gap-3 justify-content-end mt-4">
+                        <a href="{{ url_for('student.manage_skills') }}" class="btn btn-lg btn-secondary">
+                            <i class="fa-solid fa-xmark"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-lg btn-primary">
+                            <i class="fa-solid fa-floppy-disk"></i> Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Verification Info -->
+<div class="row mt-4">
+    <div class="col-lg-8 mx-auto">
+        <div class="card border-0 shadow-sm" style="border-radius: 10px; background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);">
+            <div class="card-body p-4">
+                <h5 class="mb-3"><i class="fa-solid fa-info-circle"></i>️ Skill Verification</h5>
+                <p class="mb-0">Technical skills are verified via a short quiz. Passing adds a "Verified" badge to your skill.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,57 @@
+/* Theme variables and dark mode handling */
+:root{
+  --bg:#ffffff;
+  --bg-muted:#f8f9fa;
+  --text:#111827;
+  --muted:#6c757d;
+  --primary:#0d6efd;
+  --card-bg:#ffffff;
+}
+
+body.dark{
+  --bg:#0b1220;
+  --bg-muted:#071022;
+  --text:#e6eef8;
+  --muted:#9aa7b2;
+  --primary:#5b8cff;
+  --card-bg:#071228;
+}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+}
+
+/* Cards and surfaces */
+.card{background:var(--card-bg);border:1px solid rgba(0,0,0,0.04)}
+
+/* Muted background surfaces */
+.bg-muted{background:var(--bg-muted)!important}
+
+/* Adjust footer */
+footer{color:var(--muted)}
+
+/* Dark-specific small tweaks */
+body.dark .nav-link{color:var(--muted)}
+body.dark .dropdown-menu{background:#0b1624;border-color:rgba(255,255,255,0.03)}
+
+/* Override Bootstrap text colors for dark mode */
+body.dark .text-muted{color:var(--muted)!important}
+body.dark .text-dark{color:var(--text)!important}
+body.dark .text-secondary{color:var(--muted)!important}
+body.dark h1, body.dark h2, body.dark h3, body.dark h4, body.dark h5, body.dark h6{color:var(--text)}
+body.dark p{color:var(--text)}
+body.dark .card{color:var(--text);border-color:rgba(255,255,255,0.05)}
+body.dark .table{color:var(--text)}
+body.dark .table thead th{background:var(--bg-muted);color:var(--text);border-color:rgba(255,255,255,0.05)}
+body.dark .table td{border-color:rgba(255,255,255,0.05)}
+body.dark .form-control, body.dark .form-select{background:var(--bg-muted);color:var(--text);border-color:rgba(255,255,255,0.1)}
+body.dark .form-control::placeholder{color:var(--muted)}
+body.dark .navbar{background:var(--card-bg)!important;border-color:rgba(255,255,255,0.05)}
+body.dark .navbar-brand, body.dark .navbar-brand strong{color:var(--text)!important}
+body.dark .modal-content{background:var(--card-bg);color:var(--text)}
+body.dark .modal-header{border-color:rgba(255,255,255,0.05)}
+body.dark .modal-footer{border-color:rgba(255,255,255,0.05)}
+body.dark .list-group-item{background:var(--card-bg);color:var(--text);border-color:rgba(255,255,255,0.05)}
+body.dark .bg-light{background:var(--bg-muted)!important;color:var(--text)!important}
+body.dark .badge.bg-light{background:var(--bg-muted)!important;color:var(--text)!important;border:1px solid rgba(255,255,255,0.1)}

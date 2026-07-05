@@ -1,0 +1,7 @@
+Updated: C:\Users\Trunal\OneDrive\Desktop\job\placement_system\placement_system\Project_placement.docx
+Saved as: C:\Users\Trunal\OneDrive\Desktop\job\placement_system\placement_system\Project_placement_formatted.docx
+Timestamp: 2026-04-20T19:53:25.004121
+Page border: Applied from page 2 onward (first page excluded).
+Font: Times New Roman across content.
+Heading size: 16, Sub-heading size: 14, Body size: 12.
+Note: Exact stop at page 50 is not directly controllable in python-docx without Word pagination APIs.

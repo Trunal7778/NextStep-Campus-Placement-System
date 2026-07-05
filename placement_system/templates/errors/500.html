@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Server Error - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="container-fluid min-vh-100 d-flex align-items-center justify-content-center bg-light">
+    <div class="row justify-content-center w-100">
+        <div class="col-lg-6 col-md-8 col-sm-10">
+            <div class="card border-0 shadow-lg">
+                <div class="card-body text-center p-5">
+                    <div class="error-icon mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" fill="#ffc107" class="fa-solid fa-exclamation-triangle" viewBox="0 0 16 16">
+                            <path d="M7.938 2.016A.13.13 0 0 1 8.002 2a.13.13 0 0 1 .063.016.146.146 0 0 1 .054.057l6.857 11.667c.036.06.035.124.002.183a.163.163 0 0 1-.054.06.116.116 0 0 1-.066.017H1.146a.115.115 0 0 1-.066-.017.163.163 0 0 1-.054-.06.176.176 0 0 1 .002-.183L7.884 2.073a.147.147 0 0 1 .054-.057zm1.044-.45a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566z"/>
+                            <path d="M7.002 12a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 5.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995z"/>
+                        </svg>
+                    </div>
+                    <h1 class="display-1 fw-bold text-warning">500</h1>
+                    <h2 class="h4 mb-3">Internal Server Error</h2>
+                    <p class="text-muted mb-4">
+                        Oops! Something went wrong on our end. We're sorry for the inconvenience. 
+                        Our team has been notified and is working to fix the issue.
+                    </p>
+                    
+                    <div class="alert alert-light border mb-4" role="alert">
+                        <i class="fa-solid fa-lightbulb me-2"></i>
+                        <strong>What can you do?</strong>
+                        <ul class="text-start mt-2 mb-0">
+                            <li>Try refreshing the page</li>
+                            <li>Clear your browser cache and cookies</li>
+                            <li>Try again in a few minutes</li>
+                            <li>Contact support if the problem persists</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-center mb-4">
+                        <button onclick="window.location.reload()" class="btn btn-primary btn-lg px-4">
+                            <i class="fa-solid fa-sync-alt me-2"></i>Refresh Page
+                        </button>
+                        <a href="{{ url_for('main.landing') }}" class="btn btn-outline-secondary btn-lg px-4">
+                            <i class="fa-solid fa-home me-2"></i>Go Home
+                        </a>
+                    </div>
+                    
+                    <div class="mt-4 pt-4 border-top">
+                        <h6 class="text-muted mb-3">Quick Links</h6>
+                        <div class="d-flex flex-wrap justify-content-center gap-2">
+                            {% if current_user.is_authenticated %}
+                                {% if current_user.role == 'student' %}
+                                    <a href="{{ url_for('student.dashboard') }}" class="btn btn-sm btn-outline-primary">Dashboard</a>
+                                    <a href="{{ url_for('student.browse_jobs') }}" class="btn btn-sm btn-outline-primary">Browse Jobs</a>
+                                {% elif current_user.role == 'company' %}
+                                    <a href="{{ url_for('company.dashboard') }}" class="btn btn-sm btn-outline-primary">Dashboard</a>
+                                    <a href="{{ url_for('company.post_job') }}" class="btn btn-sm btn-outline-primary">Post Job</a>
+                                {% elif current_user.role == 'admin' %}
+                                    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-sm btn-outline-primary">Dashboard</a>
+                                {% endif %}
+                            {% endif %}
+                            <a href="{{ url_for('main.contact') }}" class="btn btn-sm btn-outline-danger">
+                                <i class="fa-solid fa-envelope me-1"></i>FAQ
+                            </a>
+                        </div>
+                    </div>
+                    
+                    {% if config.DEBUG %}
+                    <div class="mt-4 pt-4 border-top">
+                        <p class="small text-danger">
+                            <i class="fa-solid fa-bug me-1"></i>
+                            Debug mode is enabled. Check server logs for detailed error information.
+                        </p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

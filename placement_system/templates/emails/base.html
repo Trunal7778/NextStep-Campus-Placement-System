@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Template</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        .email-container {
+            max-width: 600px;
+            margin: 20px auto;
+            background-color: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .email-header {
+            background: linear-gradient(135deg, #0D6EFD 0%, #0252C6 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        .email-header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        .email-header .logo {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        .email-body {
+            padding: 30px 20px;
+        }
+        .email-body h2 {
+            color: #0D6EFD;
+            font-size: 20px;
+            margin-top: 0;
+        }
+        .email-body p {
+            margin: 15px 0;
+        }
+        .button {
+            display: inline-block;
+            padding: 12px 30px;
+            background-color: #0D6EFD;
+            color: white !important;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 20px 0;
+            font-weight: 600;
+        }
+        .button:hover {
+            background-color: #0252C6;
+        }
+        .info-box {
+            background-color: #f8f9fa;
+            border-left: 4px solid #0D6EFD;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        .email-footer {
+            background-color: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            font-size: 12px;
+            color: #6c757d;
+        }
+        .email-footer a {
+            color: #0D6EFD;
+            text-decoration: none;
+        }
+        .status-selected {
+            color: #28a745 !important;
+            font-weight: bold;
+        }
+        .status-rejected {
+            color: #dc3545 !important;
+            font-weight: bold;
+        }
+        .status-shortlisted {
+            color: #17a2b8 !important;
+            font-weight: bold;
+        }
+        .status-default {
+            color: #0D6EFD !important;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <div class="email-header">
+            <div class="logo"><i class="fa-solid fa-graduation-cap"></i></div>
+            <h1>UpsidePath Technologies</h1>
+            <p style="margin: 5px 0 0 0; font-size: 14px;">Placement Management System</p>
+        </div>
+        
+        <div class="email-body">
+            {% block content %}{% endblock %}
+        </div>
+        
+        <div class="email-footer">
+            <p style="margin: 0 0 10px 0;">
+                <strong>UpsidePath Technologies</strong><br>
+                Placement Management System
+            </p>
+            <p style="margin: 0 0 10px 0;">
+                <a href="mailto:info@upsidepath.com">info@upsidepath.com</a> | 
+                <a href="tel:+919090909090">+91 9090909090</a>
+            </p>
+            <p style="margin: 0; color: #999;">
+                &copy; 2026 UpsidePath Technologies. All rights reserved.
+            </p>
+        </div>
+    </div>
+</body>
+</html>

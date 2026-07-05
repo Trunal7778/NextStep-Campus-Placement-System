@@ -1,0 +1,470 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Applications{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Header Section -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fa-solid fa-file-alt"></i> Application Management</h2>
+        <a href="{{ url_for('company.dashboard') }}" class="btn btn-outline-primary">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h6>Total Applications</h6>
+                    <h3>{{ stats.total }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h6>Active</h6>
+                    <h3>{{ stats.active_applications }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h6>Shortlisted</h6>
+                    <h3>{{ stats.by_status.get('Shortlisted', {}).get('count', 0) }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h6>Interviews Scheduled</h6>
+                    <h3>{{ stats.by_status.get('Interview Scheduled', {}).get('count', 0) }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pipeline Metrics -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5><i class="fa-solid fa-chart-line"></i> Recruitment Pipeline</h5>
+        </div>
+        <div class="card-body">
+            <div class="row text-center">
+                <div class="col">
+                    <h6>Applied</h6>
+                    <h4>{{ pipeline.stages.applied }}</h4>
+                </div>
+                <div class="col">
+                    ➡️
+                </div>
+                <div class="col">
+                    <h6>Shortlisted</h6>
+                    <h4>{{ pipeline.stages.shortlisted }}</h4>
+                    <small class="text-muted">{{ pipeline.conversion_rates.shortlist_rate }}%</small>
+                </div>
+                <div class="col">
+                    ➡️
+                </div>
+                <div class="col">
+                    <h6>Interviewed</h6>
+                    <h4>{{ pipeline.stages.interviewed }}</h4>
+                    <small class="text-muted">{{ pipeline.conversion_rates.interview_rate }}%</small>
+                </div>
+                <div class="col">
+                    ➡️
+                </div>
+                <div class="col">
+                    <h6>Selected</h6>
+                    <h4>{{ pipeline.stages.selected }}</h4>
+                    <small class="text-muted">{{ pipeline.conversion_rates.selection_rate }}%</small>
+                </div>
+                <div class="col">
+                    ➡️
+                </div>
+                <div class="col">
+                    <h6>Joined</h6>
+                    <h4>{{ pipeline.stages.joined }}</h4>
+                    <small class="text-muted">{{ pipeline.conversion_rates.join_rate }}%</small>
+                </div>
+            </div>
+            <div class="mt-3 text-center">
+                <strong>Overall Success Rate: {{ pipeline.conversion_rates.overall_success_rate }}%</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Filter by Job</label>
+                    <select name="job_id" class="form-select" onchange="this.form.submit()">
+                        <option value="">All Jobs</option>
+                        {% for job in jobs %}
+                        <option value="{{ job.id }}" {% if selected_job_id == job.id %}selected{% endif %}>
+                            {{ job.title }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Filter by Status</label>
+                    <select name="status" class="form-select" onchange="this.form.submit()">
+                        <option value="">All Statuses</option>
+                        <option value="Applied" {% if selected_status == 'Applied' %}selected{% endif %}>Applied</option>
+                        <option value="Under Review" {% if selected_status == 'Under Review' %}selected{% endif %}>Under Review</option>
+                        <option value="Shortlisted" {% if selected_status == 'Shortlisted' %}selected{% endif %}>Shortlisted</option>
+                        <option value="Interview Scheduled" {% if selected_status == 'Interview Scheduled' %}selected{% endif %}>Interview Scheduled</option>
+                        <option value="Interview Completed" {% if selected_status == 'Interview Completed' %}selected{% endif %}>Interview Completed</option>
+                        <option value="Selected" {% if selected_status == 'Selected' %}selected{% endif %}>Selected</option>
+                        <option value="Rejected" {% if selected_status == 'Rejected' %}selected{% endif %}>Rejected</option>
+                    </select>
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <a href="{{ url_for('company.applications') }}" class="btn btn-secondary">
+                        <i class="fa-solid fa-arrows-rotate"></i> Clear Filters
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Applications Table -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5><i class="fa-solid fa-clipboard-check"></i> Applications ({{ applications|length }})</h5>
+            {% if applications %}
+            <button class="btn btn-sm btn-primary" onclick="showBulkUpdateModal()">
+                ☑️ Bulk Update
+            </button>
+            {% endif %}
+        </div>
+        <div class="card-body">
+            {% if applications %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th><input type="checkbox" id="selectAll" onclick="toggleSelectAll()"></th>
+                            <th>Student</th>
+                            <th>Job Title</th>
+                            <th>Applied Date</th>
+                            <th>Current Status</th>
+                            <th>Time in Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in applications %}
+                        <tr>
+                            <td><input type="checkbox" class="app-checkbox" value="{{ app.id }}"></td>
+                            <td>
+                                <strong>{{ app.student_profile.user.name }}</strong><br>
+                                <small class="text-muted">{{ app.student_profile.branch }} | CGPA: {{ app.student_profile.cgpa }}</small>
+                            </td>
+                            <td>{{ app.job.title }}</td>
+                            <td>{{ app.applied_at.strftime('%b %d, %Y') }}</td>
+                            <td>
+                                <span class="badge bg-{{ app.get_status_color() }}">
+                                    {{ app.get_status_icon() }} {{ app.current_status }}
+                                </span>
+                            </td>
+                            <td>
+                                <small class="text-muted">{{ app.get_time_in_current_status() }}</small>
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm" role="group">
+                                    {% set resume_file = app.student_profile.resume_filename %}
+                                    {% if resume_file %}
+                                    <a class="btn btn-outline-secondary" href="{{ url_for('download_resume', application_id=app.id) }}" target="_blank" rel="noopener" title="Download Resume">
+                                        <i class="fa-solid fa-file-alt"></i>
+                                    </a>
+                                    {% else %}
+                                    <button class="btn btn-outline-secondary" disabled title="No resume uploaded">
+                                        <i class="fa-solid fa-ban"></i>
+                                    </button>
+                                    {% endif %}
+                                    <a class="btn btn-outline-primary" href="{{ url_for('company.application_detail', application_id=app.id) }}" title="View Details">
+                                        <i class="fa-solid fa-eye"></i>
+                                    </a>
+                                    <button class="btn btn-outline-info" data-app-id="{{ app.id }}" onclick="viewTimeline(this)" title="View Timeline">
+                                        <i class="fa-solid fa-clock-rotate-left"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <div style="font-size: 4rem; margin-bottom: 20px;"><i class="fa-solid fa-download"></i></div>
+                <p class="text-muted">No applications found</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Update Status Modal -->
+<div class="modal fade" id="updateStatusModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" id="updateStatusForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                <div class="modal-header">
+                    <h5 class="modal-title">Update Application Status</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">New Status</label>
+                        <select name="status" class="form-select" id="statusSelect" required onchange="handleStatusChange()">
+                            <option value="">Select Status</option>
+                            <option value="Applied">Applied</option>
+                            <option value="Shortlisted">Shortlisted</option>
+                            <option value="Selected">Selected</option>
+                            <option value="Offer Extended">Offer Extended</option>
+                            <option value="Offer Accepted">Offer Accepted</option>
+                            <option value="Offer Declined">Offer Declined</option>
+                            <option value="Joined">Joined</option>
+                            <option value="Rejected">Rejected</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3" id="interviewFields" style="display: none;">
+                        <label class="form-label">Interview Date & Time</label>
+                        <input type="datetime-local" name="interview_date" class="form-control">
+                        
+                        <label class="form-label mt-2">Interview Location/Link</label>
+                        <input type="text" name="interview_location" class="form-control" placeholder="Meeting room or video call link">
+
+                        <label class="form-label mt-2">Interviewer Name</label>
+                        <input type="text" name="interviewer_name" class="form-control" placeholder="Name of interviewer/panel lead">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Notes</label>
+                        <textarea name="notes" class="form-control" rows="3" placeholder="Add notes about this status change"></textarea>
+                    </div>
+                    
+                    <div class="mb-3" id="feedbackField" style="display: none;">
+                        <label class="form-label">Feedback/Reason</label>
+                        <textarea name="feedback" class="form-control" rows="3" placeholder="Provide feedback or reason"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Status</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Timeline Modal -->
+<div class="modal fade" id="timelineModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Application Timeline</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="timelineContent">
+                <div class="text-center py-5">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bulk Update Modal -->
+<div class="modal fade" id="bulkUpdateModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('company.bulk_update_status') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                <div class="modal-header">
+                    <h5 class="modal-title">Bulk Update Status</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted">Update status for <span id="selectedCount">0</span> selected application(s)</p>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">New Status</label>
+                        <select name="status" class="form-select" required>
+                            <option value="">Select Status</option>
+                            <option value="Applied">Applied</option>
+                            <option value="Shortlisted">Shortlisted</option>
+                            <option value="Selected">Selected</option>
+                            <option value="Offer Extended">Offer Extended</option>
+                            <option value="Offer Accepted">Offer Accepted</option>
+                            <option value="Offer Declined">Offer Declined</option>
+                            <option value="Joined">Joined</option>
+                            <option value="Rejected">Rejected</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Notes (Optional)</label>
+                        <textarea name="notes" class="form-control" rows="2"></textarea>
+                    </div>
+                    
+                    <div id="bulkAppIds"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Selected</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function updateStatus(el) {
+    const appId = el.dataset.appId;
+    const currentStatus = el.dataset.currentStatus;
+    const modal = new bootstrap.Modal(document.getElementById('updateStatusModal'));
+    const form = document.getElementById('updateStatusForm');
+    form.action = `/company/applications/${appId}/update-status`;
+    modal.show();
+}
+
+function handleStatusChange() {
+    const status = document.getElementById('statusSelect').value;
+    const interviewFields = document.getElementById('interviewFields');
+    const feedbackField = document.getElementById('feedbackField');
+    
+    if (status === 'Interview Scheduled') {
+        interviewFields.style.display = 'block';
+    } else {
+        interviewFields.style.display = 'none';
+    }
+    
+    if (status === 'Rejected' || status === 'Interview Completed') {
+        feedbackField.style.display = 'block';
+    } else {
+        feedbackField.style.display = 'none';
+    }
+}
+
+function viewTimeline(el) {
+    const appId = el.dataset.appId;
+    const modal = new bootstrap.Modal(document.getElementById('timelineModal'));
+    modal.show();
+    
+    fetch(`/company/applications/${appId}/timeline`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                displayTimeline(data.timeline);
+            } else {
+                document.getElementById('timelineContent').innerHTML = 
+                    '<div class="alert alert-danger">Failed to load timeline</div>';
+            }
+        })
+        .catch(error => {
+            document.getElementById('timelineContent').innerHTML = 
+                '<div class="alert alert-danger">Error loading timeline</div>';
+        });
+}
+
+function displayTimeline(timeline) {
+    let html = '<div class="timeline">';
+    
+    timeline.forEach((item, index) => {
+        html += `
+            <div class="timeline-item mb-4">
+                <div class="d-flex align-items-start">
+                    <div class="timeline-marker bg-${item.color || 'primary'} text-white rounded-circle p-2 me-3">
+                        ${item.icon || '<i class="fa-solid fa-clipboard-check"></i>'}
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <h6 class="mb-1">${item.status}</h6>
+                            <small class="text-muted">${item.time_ago}</small>
+                        </div>
+                        <p class="text-muted mb-1">${item.notes || ''}</p>
+                        <small class="text-muted">Changed by: ${item.changed_by || 'System'}</small>
+                        ${item.interview_date ? `
+                            <div class="mt-2 alert alert-info py-2 px-3">
+                                <strong>Interview:</strong> ${item.interview_date}<br>
+                                <strong>Location:</strong> ${item.interview_location || 'TBD'}
+                            </div>
+                        ` : ''}
+                        ${item.feedback ? `
+                            <div class="mt-2 alert alert-warning py-2 px-3">
+                                <strong>Feedback:</strong> ${item.feedback}
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+                ${index < timeline.length - 1 ? '<div class="timeline-line ms-3"></div>' : ''}
+            </div>
+        `;
+    });
+    
+    html += '</div>';
+    document.getElementById('timelineContent').innerHTML = html;
+}
+
+function toggleSelectAll() {
+    const selectAll = document.getElementById('selectAll');
+    const checkboxes = document.querySelectorAll('.app-checkbox');
+    checkboxes.forEach(cb => cb.checked = selectAll.checked);
+}
+
+function showBulkUpdateModal() {
+    const checkboxes = document.querySelectorAll('.app-checkbox:checked');
+    
+    if (checkboxes.length === 0) {
+        alert('Please select at least one application');
+        return;
+    }
+    
+    document.getElementById('selectedCount').textContent = checkboxes.length;
+    
+    const container = document.getElementById('bulkAppIds');
+    container.innerHTML = '';
+    checkboxes.forEach(cb => {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'application_ids[]';
+        input.value = cb.value;
+        container.appendChild(input);
+    });
+    
+    const modal = new bootstrap.Modal(document.getElementById('bulkUpdateModal'));
+    modal.show();
+}
+</script>
+
+<style>
+.timeline-marker {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.timeline-line {
+    width: 2px;
+    height: 30px;
+    background: #dee2e6;
+    margin-left: 19px;
+}
+</style>
+{% endblock %}

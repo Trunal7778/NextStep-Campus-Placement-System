@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fa-solid fa-envelope"></i> Contact Messages</h2>
+        <div class="badge bg-danger">{{ status_counts.unread }} unread</div>
+    </div>
+
+    <!-- Status Filter Tabs -->
+    <div class="nav nav-tabs mb-4">
+        <a class="nav-link {% if status_filter == 'all' %}active{% endif %}" 
+           href="{{ url_for('admin.contact_messages', status='all') }}">
+            All ({{ status_counts.all }})
+        </a>
+        <a class="nav-link {% if status_filter == 'unread' %}active{% endif %}" 
+           href="{{ url_for('admin.contact_messages', status='unread') }}">
+            Unread ({{ status_counts.unread }})
+        </a>
+        <a class="nav-link {% if status_filter == 'read' %}active{% endif %}" 
+           href="{{ url_for('admin.contact_messages', status='read') }}">
+            Read ({{ status_counts.read }})
+        </a>
+        <a class="nav-link {% if status_filter == 'replied' %}active{% endif %}" 
+           href="{{ url_for('admin.contact_messages', status='replied') }}">
+            Replied ({{ status_counts.replied }})
+        </a>
+        <a class="nav-link {% if status_filter == 'archived' %}active{% endif %}" 
+           href="{{ url_for('admin.contact_messages', status='archived') }}">
+            Archived ({{ status_counts.archived }})
+        </a>
+        <a class="nav-link {% if status_filter in ['recycle', 'deleted'] %}active{% endif %}" 
+           href="{{ url_for('admin.contact_messages', status='recycle') }}">
+            <i class="fa-solid fa-trash-can"></i> Recycle Bin ({{ status_counts.recycle }})
+        </a>
+    </div>
+
+    <!-- Messages Table -->
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th>Status</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Message Preview</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if messages.items %}
+                    {% for msg in messages.items %}
+                    <tr class="{% if msg.status == 'unread' %}table-warning{% endif %}">
+                        <td>
+                            {% if msg.status == 'unread' %}
+                                <span class="badge bg-danger"><i class="fa-solid fa-circle"></i> Unread</span>
+                            {% elif msg.status == 'read' %}
+                                <span class="badge bg-info"><i class="fa-solid fa-info-circle"></i>️ Read</span>
+                            {% elif msg.status == 'replied' %}
+                                <span class="badge bg-success"><i class="fa-solid fa-check-circle"></i> Replied</span>
+                            {% elif msg.status == 'archived' %}
+                                <span class="badge bg-secondary"><i class="fa-solid fa-box-archive"></i> Archived</span>
+                            {% elif msg.status == 'deleted' %}
+                                <span class="badge bg-dark"><i class="fa-solid fa-trash-can"></i> Recycle</span>
+                            {% endif %}
+                        </td>
+                        <td><strong>{{ msg.name }}</strong></td>
+                        <td><a href="mailto:{{ msg.email }}">{{ msg.email }}</a></td>
+                        <td>{{ msg.message[:50] }}{% if msg.message|length > 50 %}...{% endif %}</td>
+                        <td><small>{{ msg.created_at.strftime('%Y-%m-%d %H:%M') }}</small></td>
+                        <td>
+                            <a href="{{ url_for('admin.view_contact_message', message_id=msg.id) }}" 
+                               class="btn btn-sm btn-primary"><i class="fa-solid fa-eye"></i> View</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            No messages found
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if messages.pages > 1 %}
+    <nav aria-label="Page navigation">
+        <ul class="pagination justify-content-center">
+            {% if messages.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('admin.contact_messages', page=messages.prev_num, status=status_filter) }}">← Previous</a>
+                </li>
+            {% endif %}
+
+            {% for page_num in messages.iter_pages() %}
+                {% if page_num %}
+                    {% if page_num == messages.page %}
+                        <li class="page-item active"><span class="page-link">{{ page_num }}</span></li>
+                    {% else %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('admin.contact_messages', page=page_num, status=status_filter) }}">{{ page_num }}</a>
+                        </li>
+                    {% endif %}
+                {% endif %}
+            {% endfor %}
+
+            {% if messages.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('admin.contact_messages', page=messages.next_num, status=status_filter) }}">Next →</a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+</div>
+
+{% endblock %}

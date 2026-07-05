@@ -1,0 +1,47 @@
+{% extends "emails/base.html" %}
+
+{% block content %}
+<h2><i class="fa-solid fa-face-smile"></i> Account Approved!</h2>
+
+<p>Dear {{ user_name }},</p>
+
+<p>Great news! Your account on UpsidePath Placement Portal has been <strong>approved</strong>.</p>
+
+<div class="info-box">
+    <strong>Account Status:</strong><br>
+    Status: <i class="fa-solid fa-check-circle"></i> Approved<br>
+    Role: {{ user_role|title }}<br>
+    Approved On: {{ approved_date }}
+</div>
+
+{% if user_role == 'student' %}
+<p><strong>You can now:</strong></p>
+<ul>
+    <li>Browse available job opportunities</li>
+    <li>Apply for positions matching your profile</li>
+    <li>Track your application status</li>
+    <li>Manage your profile and resume</li>
+</ul>
+
+<div style="text-align: center;">
+    <a href="{{ dashboard_url }}" class="button">Browse Jobs</a>
+</div>
+{% elif user_role == 'company' %}
+<p><strong>You can now:</strong></p>
+<ul>
+    <li>Post job openings</li>
+    <li>Review student applications</li>
+    <li>Schedule interviews</li>
+    <li>Manage your company profile</li>
+</ul>
+
+<div style="text-align: center;">
+    <a href="{{ dashboard_url }}" class="button">Post a Job</a>
+</div>
+{% endif %}
+
+<p>We're excited to have you on board!</p>
+
+<p>Best regards,<br>
+<strong>UpsidePath Technologies Team</strong></p>
+{% endblock %}

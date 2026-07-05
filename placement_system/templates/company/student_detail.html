@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block title %}Student Detail{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h3 class="mb-0">Student Profile</h3>
+      <p class="text-muted mb-0">Candidate details and actions</p>
+    </div>
+    <div>
+      {% if job %}
+      <a class="btn btn-outline-secondary" href="{{ url_for('company.job_eligible_students', job_id=job.id) }}">Back to Eligible Students</a>
+      {% else %}
+      <a class="btn btn-outline-secondary" href="{{ url_for('company.dashboard') }}">Back to Dashboard</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-8">
+      <!-- Student Information Card -->
+      <div class="card shadow-sm border-0 mb-3">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0"><i class="fa-solid fa-clipboard-check"></i> Student Information</h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="mb-2">
+                <strong>Name:</strong> {{ user.name if user else 'N/A' }}
+              </div>
+              <div class="mb-2">
+                <strong>Email:</strong> {{ user.email if user else 'N/A' }}
+              </div>
+              <div class="mb-2">
+                <strong>Branch:</strong> {{ student.branch if student else 'N/A' }}
+              </div>
+              <div class="mb-2">
+                <strong>Year:</strong> {{ student.year if student else 'N/A' }}
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-2">
+                <strong>CGPA:</strong> 
+                <span class="badge {% if student.cgpa >= 8.0 %}bg-success{% elif student.cgpa >= 7.0 %}bg-primary{% else %}bg-secondary{% endif %}">
+                  {{ student.cgpa if student else 'N/A' }}
+                </span>
+              </div>
+              <div class="mb-2">
+                <strong>Active Backlogs:</strong> {{ student.active_backlogs if student else 'N/A' }}
+              </div>
+              <div class="mb-2">
+                <strong>10th Percentage:</strong> {{ student.percentage_10th if student.percentage_10th else 'N/A' }}%
+              </div>
+              <div class="mb-2">
+                <strong>12th Percentage:</strong> {{ student.percentage_12th if student.percentage_12th else 'N/A' }}%
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="mb-2">
+                <strong>Technical Skills:</strong>
+                <div class="mt-1">
+                  {% if student.skills %}
+                    {% for skill in student.skills.split(',') %}
+                      <span class="badge bg-info me-1 mb-1">{{ skill.strip() }}</span>
+                    {% endfor %}
+                  {% else %}
+                    <span class="text-muted">Not specified</span>
+                  {% endif %}
+                </div>
+              </div>
+              <div class="mb-2">
+                <strong>Soft Skills:</strong>
+                <div class="mt-1">
+                  {% if student.soft_skills %}
+                    {% for skill in student.soft_skills.split(',') %}
+                      <span class="badge bg-secondary me-1 mb-1">{{ skill.strip() }}</span>
+                    {% endfor %}
+                  {% else %}
+                    <span class="text-muted">Not specified</span>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resume Card -->
+      <div class="card shadow-sm border-0 mb-3">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0"><i class="fa-solid fa-file-alt"></i> Resume</h5>
+        </div>
+        <div class="card-body">
+          {% if student.resume_filename %}
+            <a class="btn btn-primary" href="{{ url_for('company.view_student_resume', student_id=student.id, job_id=job.id if job else 0) }}" target="_blank" rel="noopener">
+              <i class="fa-solid fa-download"></i> View Resume (PDF)
+            </a>
+          {% else %}
+            <p class="text-muted mb-0">No resume uploaded</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Actions Card - Only show if viewing in context of a job -->
+      {% if job and application %}
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-warning text-dark">
+          <h5 class="mb-0"><i class="fa-solid fa-bolt"></i> Actions</h5>
+        </div>
+        <div class="card-body">
+          <p class="mb-3">
+            <strong>Job:</strong> {{ job.title }}<br>
+            <strong>Current Status:</strong> 
+            <span class="badge bg-{{ application.get_status_color() }}">{{ application.current_status }}</span>
+          </p>
+          <div class="d-flex flex-wrap gap-2">
+            <form method="POST" action="{{ url_for('company.update_application_status', application_id=application.id) }}" class="d-inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <input type="hidden" name="status" value="Shortlisted" />
+              <button class="btn btn-success btn-sm" {% if application.current_status == 'Shortlisted' %}disabled{% endif %}>
+                <i class="fa-solid fa-check-circle"></i> Shortlist
+              </button>
+            </form>
+            <form method="POST" action="{{ url_for('company.update_application_status', application_id=application.id) }}" class="d-inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <input type="hidden" name="status" value="Selected" />
+              <button class="btn btn-primary btn-sm" {% if application.current_status == 'Selected' %}disabled{% endif %}>
+                <i class="fa-solid fa-bullseye"></i> Select
+              </button>
+            </form>
+            <form method="POST" action="{{ url_for('company.reject_application', application_id=application.id) }}" class="d-inline" onsubmit="return confirm('Reject this application?')">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button class="btn btn-danger btn-sm" {% if application.current_status == 'Rejected' %}disabled{% endif %}>
+                <i class="fa-solid fa-xmark"></i> Reject
+              </button>
+            </form>
+            <a class="btn btn-info btn-sm" href="{{ url_for('company.application_detail', application_id=application.id) }}">
+              <i class="fa-solid fa-chart-bar"></i> Full Application Details
+            </a>
+          </div>
+        </div>
+      </div>
+      {% elif job %}
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+          <p class="text-muted mb-0"><i class="fa-solid fa-info-circle"></i>️ This student is eligible but has not applied to {{ job.title }} yet.</p>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-info text-white">
+          <h6 class="mb-0"><i class="fa-solid fa-chart-bar"></i> Profile Summary</h6>
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <small class="text-muted d-block">Profile Completion</small>
+            <div class="progress" style="height: 20px;">
+              {% set completion = student.get_profile_completion() if student else 0 %}
+              <div class="progress-bar bg-success" role="progressbar" style="width: {{ completion }}%">
+                {{ completion }}%
+              </div>
+            </div>
+          </div>
+          <div class="mb-2">
+            <small class="text-muted d-block">Placement Status</small>
+            <strong>{{ student.placement_status if student else 'N/A' }}</strong>
+          </div>
+          {% if student.graduation_year %}
+          <div class="mb-2">
+            <small class="text-muted d-block">Expected Graduation</small>
+            <strong>{{ student.graduation_year }}</strong>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

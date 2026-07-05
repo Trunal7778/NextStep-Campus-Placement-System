@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Header Section -->
+<div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; padding: 30px; border-radius: 10px; margin-bottom: 30px;">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="mb-1 fw-bold">{{ company.company_name }} <i class="fa-solid fa-building"></i></h2>
+            <p class="mb-0">Manage your job postings and find the best talent</p>
+        </div>
+        <div class="btn-group">
+            <a class="btn btn-light fw-bold" href="{{ url_for('company.create_job') }}">+ Post New Job</a>
+            <a class="btn btn-outline-light fw-bold" href="{{ url_for('company.applications') }}">
+                <i class="fa-solid fa-file-alt"></i> Manage Applications
+            </a>
+            <a class="btn btn-outline-light fw-bold" href="{{ url_for('company.profile') }}">
+                ✏️ Edit Profile
+            </a>
+        </div>
+    </div>
+</div>
+
+{% if company.status != 'approved' %}
+    <div class="alert alert-warning alert-dismissible fade show" role="alert">
+        <strong><i class="fa-solid fa-clock"></i> Pending Approval</strong> Your jobs will be visible to students after admin approval of your company profile.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+{% endif %}
+
+<!-- Quick Stats -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center h-100" style="border-radius: 10px;">
+            <div class="card-body">
+                <div style="font-size: 2rem; margin-bottom: 10px;"><i class="fa-solid fa-clipboard-check"></i></div>
+                <h6 class="text-muted">Active Jobs</h6>
+                <h4 class="fw-bold text-success">{{ jobs|length }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center h-100" style="border-radius: 10px;">
+            <div class="card-body">
+                <div style="font-size: 2rem; margin-bottom: 10px;"><i class="fa-solid fa-users"></i></div>
+                <h6 class="text-muted">Total Applications</h6>
+                <h4 class="fw-bold text-info">
+                    {% set total_apps = 0 %}
+                    {% for job in jobs %}
+                        {% set total_apps = total_apps + job.applications.count() %}
+                    {% endfor %}
+                    {{ total_apps }}
+                </h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center h-100" style="border-radius: 10px;">
+            <div class="card-body">
+                <div style="font-size: 2rem; margin-bottom: 10px;">⭐</div>
+                <h6 class="text-muted">Company Status</h6>
+                <h4 class="fw-bold {% if company.status == 'approved' %}text-success{% else %}text-warning{% endif %}">
+                    {% if company.status == 'approved' %}Active{% else %}Pending{% endif %}
+                </h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm text-center h-100" style="border-radius: 10px;">
+            <div class="card-body">
+                <div style="font-size: 2rem; margin-bottom: 10px;"><i class="fa-solid fa-envelope"></i></div>
+                <h6 class="text-muted">Contact Email</h6>
+                <p class="text-muted small mb-0">{{ company.email }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Company Info Card -->
+<div class="card border-0 shadow-sm mb-4" style="border-radius: 10px;">
+    <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); padding: 15px 20px; border-radius: 10px 10px 0 0; color: white;">
+        <h5 class="fw-bold mb-0"><i class="fa-solid fa-building"></i> Company Information</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <p class="mb-2"><strong>Company Name:</strong> {{ company.company_name }}</p>
+                <p class="mb-2"><strong>Company Type:</strong> {{ company.company_type }}</p>
+                <p class="mb-2"><strong>Industry:</strong> {{ company.industry }}</p>
+                <p class="mb-2"><strong>Work Model:</strong> 
+                    <span class="badge bg-info">{{ company.work_model }}</span>
+                </p>
+                {% if company.website %}
+                <p class="mb-0"><strong>Website:</strong> <a href="{{ company.website }}" target="_blank">{{ company.website }}</a></p>
+                {% endif %}
+            </div>
+            <div class="col-md-6">
+                <p class="mb-2"><strong><i class="fa-solid fa-map-marker-alt"></i> Headquarters:</strong></p>
+                <p class="text-muted">
+                    {{ company.street_address }}<br>
+                    {% if company.city %}{{ company.city }}{% if company.state_province %}, {{ company.state_province }}{% endif %}<br>{% endif %}
+                    {% if company.postal_code %}{{ company.postal_code }}<br>{% endif %}
+                    {% if company.country %}{{ company.country }}{% endif %}
+                </p>
+                {% if company.default_job_location %}
+                <p class="mb-0"><strong>Default Job Location:</strong> {{ company.default_job_location }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Job Postings -->
+<div class="card border-0 shadow-sm" style="border-radius: 10px;">
+    <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); padding: 20px; border-radius: 10px 10px 0 0; color: white;">
+        <h5 class="fw-bold mb-0"><i class="fa-solid fa-map-pin"></i> Your Job Postings ({{ jobs.count() if jobs.__class__.__name__ == 'Query' else jobs|length }})</h5>
+    </div>
+    <div class="card-body">
+        {% if jobs %}
+            <div class="row g-3">
+                {% for job in jobs %}
+                    <div class="col-lg-6">
+                        <div class="card border-0 border-start border-4" style="border-radius: 10px; border-color: #f5576c; background-color: #f8f9fa;">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <div>
+                                        <h6 class="fw-bold mb-1">{{ job.title }}</h6>
+                                        <p class="text-muted small mb-2">Posted {{ job.created_at.strftime('%d %b %Y') }}</p>
+                                    </div>
+                                    <span class="badge bg-success">{{ job.applications.count() }} Apps</span>
+                                </div>
+                                
+                                <div class="mb-3 pb-3 border-bottom small">
+                                    <p class="mb-1"><strong>Required Skills:</strong><br><span class="text-muted">{{ job.required_skills[:60] }}...</span></p>
+                                    <p class="mb-0"><strong>Min CGPA:</strong> <span class="text-success fw-bold">{{ job.min_cgpa }}</span></p>
+                                </div>
+
+                                <a class="btn btn-sm btn-primary w-100" href="{{ url_for('company.job_eligible_students', job_id=job.id) }}">
+                                    <i class="fa-solid fa-users"></i> View Eligible Students
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <div style="font-size: 3rem; margin-bottom: 15px;"><i class="fa-solid fa-inbox"></i></div>
+                <p class="text-muted mb-3">You haven't posted any jobs yet.</p>
+                <a class="btn btn-primary" href="{{ url_for('company.create_job') }}">Post Your First Job</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
+

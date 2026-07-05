@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h4 class="card-title mb-3">Post a Job</h4>
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label">Job Title</label>
+                            <input name="title" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Minimum CGPA</label>
+                            <input name="min_cgpa" type="number" step="0.01" min="0" max="10" class="form-control" required>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label">Required Skills (comma separated)</label>
+                            <input name="required_skills" class="form-control" placeholder="Python, React, SQL" required>
+                        </div>
+                        
+                        <!-- Degree Field -->
+                        <div class="col-md-12">
+                            <label class="form-label">
+                                <strong><i class="fa-solid fa-book"></i> Eligible Degrees</strong> (Full Program Names)
+                            </label>
+                            <input name="eligible_degrees" class="form-control" placeholder="B.Tech, IMSC(IT), B.E., B.Sc, M.Sc, MCA, MBA">
+                            <small class="text-muted">
+                                <i class="fa-solid fa-info-circle"></i>️ Enter the full degree/program names (e.g., B.Tech, IMSC(IT), M.Sc). Leave blank for all degrees.
+                            </small>
+                        </div>
+                        
+                        <!-- Branch Field -->
+                        <div class="col-md-12">
+                            <label class="form-label">
+                                <strong><i class="fa-solid fa-graduation-cap"></i> Eligible Branches/Majors</strong> (Specializations)
+                            </label>
+                            <input name="eligible_branches" class="form-control" placeholder="Information Technology, Computer Science, Data Science" required>
+                            <small class="text-muted">
+                                <i class="fa-solid fa-info-circle"></i>️ Enter specializations/fields within degrees (e.g., Information Technology, Computer Science, Artificial Intelligence).
+                            </small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Package (CTC)</label>
+                            <input name="package_ctc" class="form-control" placeholder="12 LPA">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Job Description</label>
+                            <textarea name="description" class="form-control" rows="4"></textarea>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary mt-3">Submit</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

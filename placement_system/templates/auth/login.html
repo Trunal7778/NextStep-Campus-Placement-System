@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center align-items-center py-5" style="min-height: calc(100vh - 200px);">
+    <div class="col-md-5 col-lg-4">
+        <div class="card shadow-xl border-0 animate-fade-in-up">
+            <div class="card-gradient-header text-center py-4">
+                <i class="fa-solid fa-graduation-cap text-white" style="font-size: 3rem; margin-bottom: 1rem; display: block;"></i>
+                <h3 class="fw-bold mb-2">Welcome Back</h3>
+                <p class="mb-0" style="opacity: 0.9;">Sign in to access your dashboard</p>
+            </div>
+            <div class="card-body p-5">
+                <form method="POST" data-form-type="login">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    <div class="mb-4">
+                        <label class="form-label">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">
+                                <i class="fa-solid fa-envelope text-muted"></i>
+                            </span>
+                            <input name="email" type="email" id="loginEmail" class="form-control border-start-0" placeholder="your@email.com" required>
+                        </div>
+                        <div class="invalid-feedback"></div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">
+                                <i class="fa-solid fa-lock text-muted"></i>
+                            </span>
+                            <input name="password" type="password" id="loginPassword" class="form-control border-start-0" placeholder="Enter your password" required>
+                        </div>
+                        <div class="invalid-feedback"></div>
+                    </div>
+                    <div class="mb-4 d-flex justify-content-between align-items-center">
+                        <div class="form-check">
+                            <input name="remember" type="checkbox" class="form-check-input" id="remember">
+                            <label class="form-check-label" for="remember">Remember me</label>
+                        </div>
+                        <a href="{{ url_for('auth.forgot_password') }}" class="text-decoration-none small text-primary">Forgot Password?</a>
+                    </div>
+                    <button class="btn btn-primary btn-lg w-100 mb-3 shadow-lg" type="submit">
+                        <i class="fa-solid fa-sign-in-alt me-2"></i>Sign In
+                    </button>
+                </form>
+                <hr class="my-4">
+                <div class="text-center">
+                    <p class="text-muted small mb-3">New to NextStep Campus?</p>
+                    <div class="d-flex gap-2 justify-content-center">
+                        <a href="{{ url_for('auth.register_student') }}" class="btn btn-outline-primary btn-sm">
+                            <i class="fa-solid fa-user me-1"></i>Student
+                        </a>
+                        <a href="{{ url_for('auth.register_company') }}" class="btn btn-outline-secondary btn-sm">
+                            <i class="fa-solid fa-building me-1"></i>Recruiter
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

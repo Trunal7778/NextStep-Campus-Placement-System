@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h4 class="mb-0">Interviews</h4>
+    <p class="text-muted small mb-0">Schedule and manage interviews for applicants.</p>
+  </div>
+  <div>
+    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#scheduleModal">Schedule Interview</button>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    {% if interviews %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Candidate</th>
+              <th>Job</th>
+              <th>Mode</th>
+              <th>Date & Time</th>
+              <th>Interviewer</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for iv in interviews %}
+              <tr>
+                <td>{{ iv.application.student_profile.user.name }}</td>
+                <td>{{ iv.application.job.title }}</td>
+                <td>{{ iv.interview_location or 'Online' }}</td>
+                <td>{{ iv.interview_date.strftime('%d %b %Y %I:%M %p') if iv.interview_date else 'TBD' }}</td>
+                <td>{{ iv.interviewer_name or 'N/A' }}</td>
+                <td>
+                  <a class="btn btn-sm btn-outline-primary" href="{{ url_for('company.application_detail', application_id=iv.application.id) }}">Details</a>
+                  <button class="btn btn-sm btn-danger" onclick="cancelInterview({{ iv.application.id }})">Cancel</button>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="text-center py-5">
+        <p class="text-muted">No interviews scheduled.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Schedule modal -->
+<div class="modal fade" id="scheduleModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Schedule Interview</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form method="POST" id="scheduleInterviewForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+        <div class="modal-body">
+          <div class="mb-2">
+            <label class="form-label small">Application</label>
+            <select class="form-select form-select-sm" name="application_id" id="applicationSelect" required>
+              <option value="">Select Application</option>
+              {% for app in applications %}
+                <option value="{{ app.id }}">{{ app.student_profile.user.name }} — {{ app.job.title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">Date & Time</label>
+            <input type="datetime-local" class="form-control form-control-sm" name="interview_date" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">Location/Link</label>
+            <input type="text" class="form-control form-control-sm" name="interview_location" placeholder="Meeting room or video call link" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">Interviewer Name</label>
+            <input type="text" class="form-control form-control-sm" name="interviewer_name" placeholder="E.g. Jane Doe" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">Notes (Optional)</label>
+            <textarea class="form-control form-control-sm" name="notes" rows="2" placeholder="Additional notes"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-sm btn-primary" id="scheduleBtn">Schedule</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+document.getElementById('scheduleBtn')?.addEventListener('click', function(e) {
+    e.preventDefault();
+    const appSelect = document.getElementById('applicationSelect');
+    const form = document.getElementById('scheduleInterviewForm');
+    
+    if (!appSelect.value) {
+        alert('Please select an application');
+        return;
+    }
+    
+    // Set the action URL dynamically based on selected application
+    const applicationId = appSelect.value;
+    form.action = `/company/applications/${applicationId}/schedule-interview`;
+    form.submit();
+});
+
+function cancelInterview(applicationId) {
+    if (confirm('Are you sure you want to cancel this interview?')) {
+        // Create a form to update status back to Shortlisted
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `/company/applications/${applicationId}/update-status`;
+        
+        const csrfToken = document.querySelector('input[name="csrf_token"]')?.value || '';
+        
+        form.innerHTML = `
+            <input type="hidden" name="csrf_token" value="${csrfToken}">
+            <input type="hidden" name="status" value="Shortlisted">
+            <input type="hidden" name="notes" value="Interview cancelled">
+        `;
+        
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">All Job Postings</h3>
+    <a class="btn btn-outline-secondary" href="{{ url_for('admin.dashboard') }}">Back</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped table-sm align-middle">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Company</th>
+                        <th>CGPA</th>
+                        <th>Branches</th>
+                        <th>Skills</th>
+                        <th>Package</th>
+                        <th>Status</th>
+                        <th>Posted</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for job in jobs %}
+                        <tr>
+                            <td>{{ job.title }}</td>
+                            <td>{{ job.company.company_name }}</td>
+                            <td>{{ job.min_cgpa }}</td>
+                            <td>{{ job.eligible_branches }}</td>
+                            <td>{{ job.required_skills }}</td>
+                            <td>{{ job.package_ctc }}</td>
+                            <td>
+                                {% if job.is_approved %}
+                                    <span class="badge bg-success">Approved</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                {% endif %}
+                                {% if job.is_active %}
+                                    <span class="badge bg-primary ms-1">Active</span>
+                                {% else %}
+                                    <span class="badge bg-secondary ms-1">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ job.created_at.strftime('%d %b %Y') }}</td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-1">
+                                    <a href="{{ url_for('admin.view_job', job_id=job.id) }}" class="btn btn-sm btn-outline-primary">View</a>
+                                    <form method="POST" action="{{ url_for('admin.approve_job', job_id=job.id) }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                        <button class="btn btn-sm btn-success" {% if job.is_approved %}disabled{% endif %}>Approve</button>
+                                    </form>
+                                    <form method="POST" action="{{ url_for('admin.reject_job', job_id=job.id) }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                        <button class="btn btn-sm btn-outline-danger">Reject</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

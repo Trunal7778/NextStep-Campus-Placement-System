@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white">
+        <h5 class="mb-0">Resume</h5>
+      </div>
+      <div class="card-body">
+        <p class="text-muted small">Upload your latest resume (PDF, DOC, or DOCX) so recruiters can view/download it.</p>
+        <form method="POST" action="{{ url_for('student.upload_resume') }}" enctype="multipart/form-data">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+          <div class="mb-3">
+            <input class="form-control" type="file" name="resume" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-primary">Upload</button>
+            {% if profile.resume_filename %}
+              <a class="btn btn-outline-secondary" href="{{ url_for('download_my_resume', filename=profile.resume_filename) }}">Download current</a>
+              <button type="button" class="btn btn-outline-info" data-bs-toggle="modal" data-bs-target="#previewResume">Preview</button>
+            {% endif %}
+          </div>
+        </form>
+
+        {% if not profile.resume_filename %}
+          <hr>
+          <p class="text-muted small">No resume uploaded yet. Use the upload control above.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm p-3 text-center">
+      <div class="card-body">
+        <div class="mb-3">
+          <div class="skeleton avatar d-inline-block"></div>
+        </div>
+        <h6 class="fw-bold">Resume Guidelines</h6>
+        <p class="text-muted small">PDF, DOC, or DOCX format. 1-2 pages recommended. Include projects, internships, and contact details.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Resume preview modal -->
+<div class="modal fade" id="previewResume" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Resume Preview</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-0">
+        <iframe src="{{ url_for('download_my_resume', filename=profile.resume_filename) }}" style="width:100%;height:80vh;border:0;" title="Resume preview"></iframe>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

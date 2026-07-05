@@ -1,0 +1,64 @@
+@startuml PlacementSystem_UseCase_Student
+!define PRIMARY #1a5490
+!define SUCCESS #4CAF50
+!define WARNING #FFC107
+!define DANGER #F44336
+
+skinparam actor {
+    BackgroundColor PRIMARY
+    BorderColor #333
+    FontColor #FFF
+    FontSize 10
+}
+
+skinparam usecase {
+    BackgroundColor #E8F4F8
+    BorderColor PRIMARY
+    ArrowColor PRIMARY
+    FontSize 9
+}
+
+skinparam rectangle {
+    BackgroundColor #F0F0F0
+    BorderColor PRIMARY
+    FontSize 10
+}
+
+title Placement System - Use Case Diagram (Student Actor)
+
+rectangle "Placement System" {
+    usecase "UC1: Register" as register
+    usecase "UC2: Login" as login
+    usecase "UC3: Complete Profile" as profile
+    usecase "UC4: Upload Resume" as resume
+    usecase "UC5: Add Skills & Academics" as skills
+    usecase "UC6: View Available Jobs" as viewjobs
+    usecase "UC7: Apply for Job" as apply
+    usecase "UC8: View Application Status" as appstatus
+    usecase "UC9: View Interview Schedule" as interview
+    usecase "UC10: Accept/Reject Offer" as offer
+    usecase "UC11: View Placement Status" as placement
+}
+
+actor "Student" as student
+
+student --> register
+student --> login
+student --> profile
+student --> resume
+student --> skills
+student --> viewjobs
+student --> apply
+student --> appstatus
+student --> interview
+student --> offer
+student --> placement
+
+profile ..> resume : include
+profile ..> skills : include
+apply --> viewjobs : requires
+appstatus --> apply : extends
+interview --> apply : extends
+placement --> offer : extends
+
+@enduml

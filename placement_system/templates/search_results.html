@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+
+{% block title %}Search Results - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2>Search Results</h2>
+                    <p class="text-muted" id="search-query-display">
+                        Showing results for: <strong id="query-text"></strong>
+                    </p>
+                </div>
+                <div>
+                    <span class="badge bg-primary" id="results-count">0 results</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loading-spinner" class="text-center py-5" style="display: none;">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-3 text-muted">Searching...</p>
+    </div>
+
+    <!-- No Results Message -->
+    <div id="no-results" class="alert alert-info" style="display: none;">
+        <i class="fa-solid fa-info-circle me-2"></i>
+        No results found. Try different keywords or check your spelling.
+    </div>
+
+    <!-- Search Results Sections -->
+    <div id="search-results-container">
+        <!-- Jobs Section -->
+        <div id="jobs-section" style="display: none;">
+            <h4 class="mb-3">
+                <i class="fa-solid fa-briefcase text-primary me-2"></i>Jobs
+                <span class="badge bg-secondary" id="jobs-count">0</span>
+            </h4>
+            <div id="jobs-results" class="row row-cols-1 row-cols-md-2 g-3 mb-4"></div>
+        </div>
+
+        <!-- Companies Section -->
+        <div id="companies-section" style="display: none;">
+            <h4 class="mb-3">
+                <i class="fa-solid fa-building text-success me-2"></i>Companies
+                <span class="badge bg-secondary" id="companies-count">0</span>
+            </h4>
+            <div id="companies-results" class="row row-cols-1 row-cols-md-3 g-3 mb-4"></div>
+        </div>
+
+        <!-- Students Section (Admin Only) -->
+        {% if current_user.is_authenticated and current_user.role == 'admin' %}
+        <div id="students-section" style="display: none;">
+            <h4 class="mb-3">
+                <i class="fa-solid fa-graduation-cap text-info me-2"></i>Students
+                <span class="badge bg-secondary" id="students-count">0</span>
+            </h4>
+            <div id="students-results" class="row row-cols-1 row-cols-md-3 g-3 mb-4"></div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const query = urlParams.get('q') || '';
+    
+    if (!query) {
+        window.location.href = '/';
+        return;
+    }
+    
+    document.getElementById('query-text').textContent = query;
+    performSearch(query);
+});
+
+async function performSearch(query) {
+    const loadingSpinner = document.getElementById('loading-spinner');
+    const noResults = document.getElementById('no-results');
+    const resultsContainer = document.getElementById('search-results-container');
+    
+    // Show loading
+    loadingSpinner.style.display = 'block';
+    noResults.style.display = 'none';
+    resultsContainer.style.display = 'none';
+    
+    try {
+        const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+        const data = await response.json();
+        
+        loadingSpinner.style.display = 'none';
+        
+        if (!data.jobs && !data.companies && (!data.students || data.students.length === 0)) {
+            noResults.style.display = 'block';
+            return;
+        }
+        
+        resultsContainer.style.display = 'block';
+        
+        // Calculate total results
+        let totalResults = 0;
+        if (data.jobs) totalResults += data.jobs.length;
+        if (data.companies) totalResults += data.companies.length;
+        if (data.students) totalResults += data.students.length;
+        
+        document.getElementById('results-count').textContent = `${totalResults} result${totalResults !== 1 ? 's' : ''}`;
+        
+        // Display jobs
+        if (data.jobs && data.jobs.length > 0) {
+            displayJobs(data.jobs);
+        }
+        
+        // Display companies
+        if (data.companies && data.companies.length > 0) {
+            displayCompanies(data.companies);
+        }
+        
+        // Display students (admin only)
+        if (data.students && data.students.length > 0) {
+            displayStudents(data.students);
+        }
+        
+    } catch (error) {
+        console.error('Search error:', error);
+        loadingSpinner.style.display = 'none';
+        noResults.innerHTML = '<i class="fa-solid fa-exclamation-triangle me-2"></i>An error occurred while searching. Please try again.';
+        noResults.style.display = 'block';
+    }
+}
+
+function displayJobs(jobs) {
+    const section = document.getElementById('jobs-section');
+    const container = document.getElementById('jobs-results');
+    const count = document.getElementById('jobs-count');
+    
+    count.textContent = jobs.length;
+    container.innerHTML = '';
+    
+    jobs.forEach(job => {
+        const card = `
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">${escapeHtml(job.title)}</h5>
+                        <h6 class="card-subtitle mb-2 text-muted">${escapeHtml(job.company_name)}</h6>
+                        <p class="card-text small">${escapeHtml(job.description).substring(0, 150)}...</p>
+                        <div class="mb-2">
+                            <span class="badge bg-info">${escapeHtml(job.location)}</span>
+                            <span class="badge bg-success">₹${job.salary.toLocaleString()}</span>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a href="/student/job/${job.id}" class="btn btn-sm btn-primary">View Details</a>
+                    </div>
+                </div>
+            </div>
+        `;
+        container.innerHTML += card;
+    });
+    
+    section.style.display = 'block';
+}
+
+function displayCompanies(companies) {
+    const section = document.getElementById('companies-section');
+    const container = document.getElementById('companies-results');
+    const count = document.getElementById('companies-count');
+    
+    count.textContent = companies.length;
+    container.innerHTML = '';
+    
+    companies.forEach(company => {
+        const card = `
+            <div class="col">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <i class="fa-solid fa-building fs-1 text-success mb-3"></i>
+                        <h5 class="card-title">${escapeHtml(company.company_name)}</h5>
+                        <p class="card-text small text-muted">${escapeHtml(company.industry || 'N/A')}</p>
+                        <p class="small mb-0">
+                            <i class="fa-solid fa-map-marker-alt me-1"></i>${escapeHtml(company.location || 'Location not specified')}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        `;
+        container.innerHTML += card;
+    });
+    
+    section.style.display = 'block';
+}
+
+function displayStudents(students) {
+    const section = document.getElementById('students-section');
+    if (!section) return;
+    
+    const container = document.getElementById('students-results');
+    const count = document.getElementById('students-count');
+    
+    count.textContent = students.length;
+    container.innerHTML = '';
+    
+    students.forEach(student => {
+        const card = `
+            <div class="col">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <i class="fa-solid fa-user-circle fs-1 text-info mb-3"></i>
+                        <h5 class="card-title">${escapeHtml(student.name)}</h5>
+                        <p class="card-text small">
+                            <span class="badge bg-secondary">${escapeHtml(student.degree || 'N/A')}</span>
+                            <span class="badge bg-info">${escapeHtml(student.branch || 'N/A')}</span>
+                        </p>
+                        <p class="small mb-0">CGPA: ${student.cgpa || 'N/A'}</p>
+                    </div>
+                </div>
+            </div>
+        `;
+        container.innerHTML += card;
+    });
+    
+    section.style.display = 'block';
+}
+
+function escapeHtml(text) {
+    const map = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+    };
+    return String(text).replace(/[&<>"']/g, m => map[m]);
+}
+</script>
+{% endblock %}

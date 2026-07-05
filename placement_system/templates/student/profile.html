@@ -1,0 +1,216 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h4 class="card-title mb-3">Complete Your Profile</h4>
+                <p class="text-muted">Fill in all mandatory details to become eligible for job applications.</p>
+                
+                <form method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    
+                    <!-- Academic Information -->
+                    <h6 class="mb-3 text-primary border-bottom pb-2"> Academic Information</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">University/College Name *</label>
+                            <input name="university" class="form-control" value="{{ profile.university or '' }}" placeholder="e.g., IIT Delhi" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Degree *</label>
+                            <input name="degree" class="form-control" value="{{ profile.degree or '' }}" placeholder="e.g., B.Tech, B.Sc, Integrated M.Sc" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Branch/Major *</label>
+                            <input name="branch" class="form-control" value="{{ profile.branch or '' }}" placeholder="e.g., Computer Science" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Current Year *</label>
+                            <select name="year" class="form-control" id="currentYear" required>
+                                <option value="">Select Year</option>
+                                <option value="1" {% if profile and profile.year == 1 %}selected{% endif %}>1st Year</option>
+                                <option value="2" {% if profile and profile.year == 2 %}selected{% endif %}>2nd Year</option>
+                                <option value="3" {% if profile and profile.year == 3 %}selected{% endif %}>3rd Year</option>
+                                <option value="4" {% if profile and profile.year == 4 %}selected{% endif %}>4th Year</option>
+                                <option value="5" {% if profile and profile.year == 5 %}selected{% endif %}>5th Year (Integrated)</option>
+                            </select>
+                            <small class="text-muted" id="currentYearHint">{{ profile.semester_hint() if profile and profile.year else '' }}</small>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Expected Graduation Year *</label>
+                            <input name="graduation_year" type="number" min="2020" max="2040" class="form-control" 
+                                   value="{{ profile.graduation_year or '' }}" placeholder="e.g., 2028" required>
+                            <small class="text-muted">Final completion year</small>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Current CGPA *</label>
+                            <input name="cgpa" type="number" step="0.01" min="0" max="10" class="form-control" 
+                                   value="{{ profile.cgpa or '' }}" placeholder="e.g., 8.5" required>
+                        </div>
+                        
+                        {% if profile and profile.graduation_year %}
+                        <div class="col-12">
+                            <div class="alert alert-info mb-0">
+                                <strong>Program Type:</strong> {{ profile.get_degree_label() }}<br>
+                                <strong>UG Status:</strong> {{ profile.graduation_status_text() }}<br>
+                                <strong>PG Status:</strong> {{ profile.post_graduation_status_text() }}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- 10th Grade Details -->
+                    <h6 class="mb-3 text-primary border-bottom pb-2"> 10th Grade Details</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label">10th Percentage *</label>
+                            <input name="percentage_10th" type="number" step="0.01" min="0" max="100" class="form-control" 
+                                   value="{{ profile.percentage_10th or '' }}" placeholder="e.g., 85.5" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Board Name *</label>
+                            <input name="board_10th" class="form-control" value="{{ profile.board_10th or '' }}" 
+                                   placeholder="e.g., CBSE, ICSE, State Board" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Year of Exam *</label>
+                            <input name="year_10th" type="number" min="2010" max="2030" class="form-control" 
+                                   value="{{ profile.year_10th or '' }}" placeholder="e.g., 2020" required>
+                        </div>
+                    </div>
+                    
+                    <!-- 12th Grade Details -->
+                    <h6 class="mb-3 text-primary border-bottom pb-2"> 12th Grade Details</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label">12th Percentage *</label>
+                            <input name="percentage_12th" type="number" step="0.01" min="0" max="100" class="form-control" 
+                                   value="{{ profile.percentage_12th or '' }}" placeholder="e.g., 88.0" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Board Name *</label>
+                            <input name="board_12th" class="form-control" value="{{ profile.board_12th or '' }}" 
+                                   placeholder="e.g., CBSE, ICSE, State Board" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Year of Exam *</label>
+                            <input name="year_12th" type="number" min="2010" max="2030" class="form-control" 
+                                   value="{{ profile.year_12th or '' }}" placeholder="e.g., 2022" required>
+                        </div>
+                    </div>
+                    
+                    <!-- Work Authorization & Relocation -->
+                    <h6 class="mb-3 text-primary border-bottom pb-2"> Work Preferences</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label">Work Authorization Status *</label>
+                            <select name="work_authorization" class="form-control" required>
+                                <option value="">Select Status</option>
+                                <option value="Indian Citizen" {% if profile and profile.work_authorization == 'Indian Citizen' %}selected{% endif %}>Indian Citizen</option>
+                                <option value="Work Visa Eligible" {% if profile and profile.work_authorization == 'Work Visa Eligible' %}selected{% endif %}>Work Visa Eligible</option>
+                                <option value="Other" {% if profile and profile.work_authorization == 'Other' %}selected{% endif %}>Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Relocation Preference *</label>
+                            <select name="relocation_preference" class="form-control" required>
+                                <option value="">Select Preference</option>
+                                <option value="Any" {% if profile and profile.relocation_preference == 'Any' %}selected{% endif %}>Any Location</option>
+                                <option value="Same City" {% if profile and profile.relocation_preference == 'Same City' %}selected{% endif %}>Same City Only</option>
+                                <option value="Limited" {% if profile and profile.relocation_preference == 'Limited' %}selected{% endif %}>Limited Locations</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Resume Upload -->
+                    <h6 class="mb-3 text-primary border-bottom pb-2"> Resume</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-12">
+                            <label class="form-label">Upload Resume (PDF/DOC/DOCX)</label>
+                            <input type="file" name="resume" accept=".pdf,.doc,.docx" class="form-control">
+                            {% if profile and profile.resume_filename %}
+                                <small class="text-success"> Current: {{ profile.resume_filename }}</small>
+                            {% else %}
+                                <small class="text-muted">Upload your latest resume</small>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Skills Section -->
+                    <h6 class="mb-3 text-primary border-bottom pb-2"> Skills</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-12">
+                            <label class="form-label">Technical Skills (Auto-synced from Manage Skills)</label>
+                            <input class="form-control bg-light" value="{{ profile.skills or 'No skills added yet' }}" readonly>
+                            <small class="text-muted"> To add or edit skills, go to <a href="{{ url_for('student.manage_skills') }}">Manage Skills</a> page</small>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Soft Skills (Auto-synced from Manage Skills)</label>
+                            <input class="form-control bg-light" value="{{ profile.soft_skills or 'No soft skills added yet' }}" readonly>
+                            <small class="text-muted"> To add or edit skills, go to <a href="{{ url_for('student.manage_skills') }}">Manage Skills</a> page</small>
+                        </div>
+                    </div>
+                    
+                    <!-- Address Section -->
+                    <h6 class="mb-3 text-primary border-bottom pb-2"> Address (Optional)</h6>
+                    <div class="row g-3 mb-4">
+                        <div class="col-12">
+                            <label class="form-label">Street Address</label>
+                            <input name="street_address" class="form-control" value="{{ profile.street_address or '' }}" 
+                                   placeholder="e.g., 123 Main St, Apt 4B">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">City</label>
+                            <input name="city" class="form-control" value="{{ profile.city or '' }}" placeholder="e.g., Mumbai">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">State/Province</label>
+                            <input name="state_province" class="form-control" value="{{ profile.state_province or '' }}" 
+                                   placeholder="e.g., Maharashtra">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Postal Code</label>
+                            <input name="postal_code" class="form-control" value="{{ profile.postal_code or '' }}" 
+                                   placeholder="e.g., 400001">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Country</label>
+                            <input name="country" class="form-control" value="{{ profile.country or 'India' }}" 
+                                   placeholder="e.g., India">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-lg w-100 mt-3">
+                        <i class="fa-solid fa-floppy-disk"></i> Save Profile
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    (function () {
+        var yearSelect = document.getElementById('currentYear');
+        var hintEl = document.getElementById('currentYearHint');
+
+        if (!yearSelect || !hintEl) {
+            return;
+        }
+
+        function updateYearHint() {
+            var yearVal = parseInt(yearSelect.value, 10);
+            if (!yearVal) {
+                hintEl.textContent = '';
+                return;
+            }
+
+            var startSem = (yearVal - 1) * 2 + 1;
+            var endSem = yearVal * 2;
+            hintEl.textContent = 'Currently studying in Year ' + yearVal + ' (Sem ' + startSem + '-' + endSem + ')';
+        }
+
+        yearSelect.addEventListener('change', updateYearHint);
+    })();
+</script>
+{% endblock %}

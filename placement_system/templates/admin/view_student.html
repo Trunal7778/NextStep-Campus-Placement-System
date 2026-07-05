@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h4 class="card-title mb-3">{{ user.name or 'Student' }}</h4>
+
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <h6 class="text-muted small">Program Type</h6>
+            <p>
+              {% if student.is_integrated_course() %}
+                <span class="badge bg-info text-dark">Integrated (UG + PG)</span>
+              {% else %}
+                <span class="badge bg-secondary">Standard</span>
+              {% endif %}
+            </p>
+          </div>
+
+          <div class="col-md-6">
+            <h6 class="text-muted small">Email</h6>
+            <p>{{ user.email }}</p>
+          </div>
+          <div class="col-md-6">
+            <h6 class="text-muted small">Phone</h6>
+            <p>{{ student.phone or 'N/A' }}</p>
+          </div>
+          <div class="col-md-6">
+            <h6 class="text-muted small">Status</h6>
+            <p>
+              {% if user.approved %}
+                <span class="badge bg-success">Approved</span>
+              {% else %}
+                <span class="badge bg-warning">Pending</span>
+              {% endif %}
+              {% if user.is_active %}
+                <span class="badge bg-primary ms-1">Active</span>
+              {% else %}
+                <span class="badge bg-secondary ms-1">Inactive</span>
+              {% endif %}
+            </p>
+          </div>
+          <div class="col-md-6">
+            <h6 class="text-muted small">Placement Status</h6>
+            <p>{{ student.placement_status or 'Not Placed' }}</p>
+          </div>
+          <div class="col-md-6">
+            <h6 class="text-muted small">Graduation (UG)</h6>
+            <p>{{ student.graduation_summary() }} — {{ student.graduation_status_text() }}</p>
+          </div>
+          <div class="col-md-6">
+            <h6 class="text-muted small">Post Graduation (for Integrated)</h6>
+            <p>{{ student.post_graduation_summary() }} — {{ student.post_graduation_status_text() }}</p>
+          </div>
+          <div class="col-md-6">
+            <h6 class="text-muted small">Year</h6>
+            <p>{{ student.semester_hint() }}</p>
+          </div>
+          <div class="col-md-6">
+            <h6 class="text-muted small">CGPA</h6>
+            <p>{{ '%.2f' % student.cgpa if student.cgpa is not none else 'N/A' }}</p>
+          </div>
+          <div class="col-md-6">
+            <h6 class="text-muted small">Graduation Year</h6>
+            <p>{{ student.graduation_year or 'N/A' }}</p>
+          </div>
+          <div class="col-md-6">
+            <h6 class="text-muted small">10th / 12th %</h6>
+            <p>{{ student.percentage_10th or 'N/A' }} / {{ student.percentage_12th or 'N/A' }}</p>
+          </div>
+          <div class="col-md-6">
+            <h6 class="text-muted small">Backlogs</h6>
+            <p>{{ student.active_backlogs if student.active_backlogs is not none else 'N/A' }}</p>
+          </div>
+          <div class="col-md-12">
+            <h6 class="text-muted small">Skills</h6>
+            <p>{{ student.skills or 'N/A' }}</p>
+          </div>
+          <div class="col-md-12">
+            <h6 class="text-muted small">Soft Skills</h6>
+            <p>{{ student.soft_skills or 'N/A' }}</p>
+          </div>
+          <div class="col-md-12">
+            <h6 class="text-muted small">Address</h6>
+            <p>
+              {{ student.street_address or '' }}
+              {% if student.city %}{{ ', ' if student.street_address else '' }}{{ student.city }}{% endif %}
+              {% if student.state_province %}, {{ student.state_province }}{% endif %}
+              {% if student.postal_code %}, {{ student.postal_code }}{% endif %}
+              {% if student.country %}, {{ student.country }}{% endif %}
+            </p>
+          </div>
+          <div class="col-md-12">
+            <h6 class="text-muted small">Resume</h6>
+            {% if student.resume_filename %}
+              <p class="mb-0">{{ student.resume_filename }}</p>
+              <small class="text-muted">Download via an application record.</small>
+            {% else %}
+              <p>No resume uploaded</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap">
+          {% if not user.approved %}
+          <form method="POST" action="{{ url_for('admin.approve_student', user_id=user.id) }}" style="display:inline;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+            <button class="btn btn-success">Approve</button>
+          </form>
+          <form method="POST" action="{{ url_for('admin.reject_student', user_id=user.id) }}" style="display:inline;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+            <button class="btn btn-outline-danger">Reject</button>
+          </form>
+          {% endif %}
+
+          {% if user.is_active %}
+          <form method="POST" action="{{ url_for('admin.deactivate_student', user_id=user.id) }}" style="display:inline;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+            <button class="btn btn-outline-secondary">Deactivate</button>
+          </form>
+          {% else %}
+          <form method="POST" action="{{ url_for('admin.activate_student', user_id=user.id) }}" style="display:inline;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+            <button class="btn btn-outline-primary">Activate</button>
+          </form>
+          {% endif %}
+
+          <a href="{{ url_for('admin.students') }}" class="btn btn-outline-secondary">Back</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

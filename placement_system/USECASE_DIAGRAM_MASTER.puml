@@ -1,0 +1,119 @@
+@startuml PlacementSystem_UseCase_Master
+!define PRIMARY #1a5490
+!define SUCCESS #4CAF50
+!define DANGER #F44336
+
+skinparam actor {
+    BackgroundColor PRIMARY
+    BorderColor #333
+    FontColor #FFF
+    FontSize 9
+}
+
+skinparam usecase {
+    BackgroundColor #E8F4F8
+    BorderColor PRIMARY
+    ArrowColor #666
+    FontSize 8
+}
+
+skinparam rectangle {
+    BackgroundColor #F5F5F5
+    BorderColor PRIMARY
+    FontSize 11
+    FontStyle bold
+}
+
+title Placement System - Master Use Case Diagram (All Actors)
+
+rectangle "Placement System" {
+    
+    ' Authentication & Profile
+    usecase "Register" as register
+    usecase "Login" as login
+    usecase "Complete Profile" as profile
+    usecase "Upload Resume" as resume
+    usecase "Add Skills" as skills
+    
+    ' Job & Application Management
+    usecase "Post Job" as postjob
+    usecase "View Jobs" as viewjobs
+    usecase "Apply for Job" as apply
+    usecase "View Applications" as viewapp
+    usecase "Filter Candidates" as filter
+    usecase "Shortlist" as shortlist
+    
+    ' Placement Process
+    usecase "Schedule Interview" as interview
+    usecase "Update Status" as status
+    usecase "Extend Offer" as offer
+    usecase "View Status" as viewstatus
+    usecase "Accept/Reject Offer" as acceptoffer
+    usecase "Finalize Placement" as finalize
+    
+    ' Admin Functions
+    usecase "Manage Users" as manageusers
+    usecase "Manage Companies" as managecompany
+    usecase "Verify Company" as verify
+    usecase "Approve Placement" as approve
+    usecase "View Reports" as reports
+    usecase "Manage Quizzes" as quizzes
+    usecase "Monitor Activity" as monitor
+    
+}
+
+actor "Student" as student
+actor "Company HR" as hr
+actor "Admin" as admin
+
+' Student Use Cases
+student --> register
+student --> login
+student --> profile
+student --> resume
+student --> skills
+student --> viewjobs
+student --> apply
+student --> viewstatus
+student --> interview
+student --> acceptoffer
+
+' Company HR Use Cases
+hr --> login
+hr --> postjob
+hr --> viewapp
+hr --> filter
+hr --> shortlist
+hr --> interview
+hr --> status
+hr --> offer
+hr --> reports
+
+' Admin Use Cases
+admin --> login
+admin --> manageusers
+admin --> managecompany
+admin --> verify
+admin --> postjob
+admin --> viewapp
+admin --> approve
+admin --> finalize
+admin --> reports
+admin --> quizzes
+admin --> monitor
+
+' Include & Extend Relationships
+profile ..> resume : includes
+profile ..> skills : includes
+apply --> viewjobs : requires
+viewapp --> postjob : requires
+filter ..> viewapp : includes
+shortlist ..> filter : includes
+interview ..> shortlist : includes
+status ..> interview : extends
+offer ..> status : extends
+acceptoffer ..> offer : extends
+finalize ..> approve : includes
+managecompany ..> verify : includes
+
+@enduml

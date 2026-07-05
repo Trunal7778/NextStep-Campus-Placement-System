@@ -1,0 +1,71 @@
+@startuml PlacementSystem_UseCase_Admin
+!define PRIMARY #1a5490
+!define WARNING #FFC107
+!define DANGER #F44336
+
+skinparam actor {
+    BackgroundColor DANGER
+    BorderColor #333
+    FontColor #FFF
+    FontSize 10
+}
+
+skinparam usecase {
+    BackgroundColor #FFE8E8
+    BorderColor DANGER
+    ArrowColor DANGER
+    FontSize 9
+}
+
+skinparam rectangle {
+    BackgroundColor #F0F0F0
+    BorderColor DANGER
+    FontSize 10
+}
+
+title Placement System - Use Case Diagram (Admin Actor)
+
+rectangle "Placement System" {
+    usecase "UC1: Login" as login
+    usecase "UC2: Manage Users" as users
+    usecase "UC3: Add/Edit/Delete Students" as students
+    usecase "UC4: Add/Edit/Delete Company HR" as company
+    usecase "UC5: Add/Edit/Delete Admins" as admins
+    usecase "UC6: Manage Companies" as manageco
+    usecase "UC7: Verify Company Details" as verify
+    usecase "UC8: Manage Job Postings" as jobposts
+    usecase "UC9: Approve/Reject Applications" as appapprove
+    usecase "UC10: Finalize Placements" as finalize
+    usecase "UC11: View System Reports" as reports
+    usecase "UC12: View Placement Analytics" as analytics
+    usecase "UC13: Manage Skill Quizzes" as quizzes
+    usecase "UC14: Monitor System Activity" as monitor
+    usecase "UC15: Configure System Settings" as settings
+}
+
+actor "Admin" as admin
+
+admin --> login
+admin --> users
+admin --> manageco
+admin --> jobposts
+admin --> appapprove
+admin --> finalize
+admin --> reports
+admin --> analytics
+admin --> quizzes
+admin --> monitor
+admin --> settings
+
+users --> students : includes
+users --> company : includes
+users --> admins : includes
+manageco --> verify : includes
+jobposts --> manageco : extends
+appapprove --> jobposts : extends
+finalize --> appapprove : extends
+reports --> monitor : includes
+analytics --> reports : includes
+quizzes --> users : extends
+
+@enduml

@@ -1,0 +1,179 @@
+/* Main UI styles — clean, minimal, professional */
+
+/* ===== Font Loading Optimization ===== */
+/* Ensure Google Fonts load with proper fallbacks */
+html,
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Apply Inter and Roboto when available */
+body {
+  font-family: "Inter", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+  font-feature-settings: "kern" 1;
+  font-kerning: auto;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: "Inter", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", sans-serif;
+  font-weight: 600;
+}
+
+:root{
+  --success:#198754;
+  --warning:#ffc107;
+  --danger:#dc3545;
+  --card-radius:10px;
+  --transition:200ms ease;
+  --shadow-sm:rgba(15,23,42,0.04);
+  --shadow-md:rgba(15,23,42,0.06);
+  --shadow-lg:rgba(15,23,42,0.12);
+}
+
+body.dark{
+  --shadow-sm:rgba(0,0,0,0.2);
+  --shadow-md:rgba(0,0,0,0.3);
+  --shadow-lg:rgba(0,0,0,0.4);
+}
+
+*{box-sizing:border-box}
+
+/* Layout */
+#pageWrapper{min-height:calc(100vh - 120px)}
+#sidebar{width:240px;min-height:calc(100vh - 56px);transition:width var(--transition);overflow:auto}
+#sidebar .nav-link{color:var(--muted);padding:12px 16px;border-radius:6px;margin:4px}
+#sidebar .nav-link:hover{background:rgba(13,110,253,0.06);color:var(--primary)}
+#sidebar.collapsed{width:64px}
+#contentContainer{background:transparent}
+
+/* Cards */
+.card{border-radius:var(--card-radius);transition:transform var(--transition),box-shadow var(--transition);background:var(--card-bg);color:var(--text)}
+.card:hover{transform:translateY(-6px);box-shadow:0 12px 30px var(--shadow-md)}
+
+/* Buttons */
+.btn{transition:transform var(--transition)}
+.btn:focus{box-shadow:0 0 0 0.15rem rgba(13,110,253,0.15)}
+
+/* Badges */
+.badge{font-weight:600;padding:.35rem .6rem;border-radius:8px}
+.badge-eligible{background:#198754;color:#fff}
+.badge-not-eligible{background:#6c757d;color:#fff}
+
+/* Tables */
+.table-responsive{overflow:auto}
+.table thead th{background:var(--bg-muted);color:var(--text)}
+.table{color:var(--text)}
+
+/* Skeleton loaders */
+.skeleton{background:linear-gradient(90deg,var(--bg-muted) 25%,var(--bg) 50%,var(--bg-muted) 75%);background-size:200% 100%;animation:shimmer 1.4s linear infinite;border-radius:6px}
+.skeleton.text{height:14px;width:100%;margin-bottom:8px}
+.skeleton.avatar{width:48px;height:48px;border-radius:50%}
+.skeleton.card{height:120px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* Responsive tweaks */
+@media (max-width:991px){#sidebar{position:fixed;z-index:1040;left:-260px;transition:left .25s ease}#sidebar.show{left:0}#contentContainer{padding:16px}}
+
+/* Accessible focus */
+a:focus,button:focus,input:focus{outline:3px solid rgba(13,110,253,0.12);outline-offset:2px}
+
+/* Utility */
+.text-truncate-2{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Small visual polish */
+.navbar-brand strong{letter-spacing:0.2px}
+
+/* Ensure footer sits below */
+footer{background:var(--bg-muted);color:var(--text)}
+footer a{color:var(--muted)}
+footer a:hover{color:var(--text)}
+
+/* ===== Font Awesome Icon Fixes ===== */
+/* Override Bootstrap's default i tag styling to ensure Font Awesome icons display */
+
+/* Core Font Awesome icon styles */
+i[class^="fas"],
+i[class^="far"],
+i[class^="fab"],
+i[class^="fal"],
+i[class^="fad"] {
+  display: inline-block;
+  font-style: normal !important;
+  font-variant: normal;
+  text-rendering: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1 !important;
+}
+
+/* Ensure icons in buttons display correctly */
+.btn i[class^="fas"],
+.btn i[class^="far"],
+.btn i[class^="fab"] {
+  display: inline-block;
+  vertical-align: -0.125em;
+  margin-right: 0.25rem;
+}
+
+/* Navbar icon alignment */
+.navbar i[class^="fas"],
+.navbar i[class^="far"],
+.navbar i[class^="fab"] {
+  display: inline-block;
+  vertical-align: middle;
+  font-size: inherit;
+}
+
+/* Sidebar icon alignment */
+#sidebar .nav-link i {
+  display: inline-block;
+  width: 1.25rem;
+  text-align: center;
+  vertical-align: -0.125em;
+}
+
+/* Navigation link icons */
+.nav-link i[class^="fas"],
+.dropdown-item i[class^="fas"] {
+  display: inline-block;
+  vertical-align: -0.125em;
+  margin-right: 0.25rem;
+}
+
+/* Alert icon alignment */
+.alert i[class^="fas"] {
+  display: inline-block;
+  vertical-align: text-bottom;
+  margin-right: 0.5rem;
+}
+
+/* Ensure form input icons work */
+.input-group i[class^="fas"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===== Input Group Fixes ===== */
+/* Reduce whitespace in form input groups */
+.input-group-text {
+  padding: 0.5rem 0.75rem !important;
+  border-radius: 8px 0 0 8px !important;
+}
+
+.input-group .form-control {
+  padding: 0.75rem 1rem !important;
+  border-radius: 0 8px 8px 0 !important;
+}
+
+/* Fix input-group border and styling */
+.input-group {
+  gap: 0 !important;
+}
+
+.input-group-text + .form-control {
+  border-left: none !important;
+}

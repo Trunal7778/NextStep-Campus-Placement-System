@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found - Placement Portal{% endblock %}
+
+{% block content %}
+<div class="container-fluid min-vh-100 d-flex align-items-center justify-content-center bg-light">
+    <div class="row justify-content-center w-100">
+        <div class="col-lg-6 col-md-8 col-sm-10">
+            <div class="card border-0 shadow-lg">
+                <div class="card-body text-center p-5">
+                    <div class="error-icon mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" fill="#6c757d" class="fa-solid fa-file-x" viewBox="0 0 16 16">
+                            <path d="M6.854 7.146a.5.5 0 1 0-.708.708L7.293 9l-1.147 1.146a.5.5 0 0 0 .708.708L8 9.707l1.146 1.147a.5.5 0 0 0 .708-.708L8.707 9l1.147-1.146a.5.5 0 0 0-.708-.708L8 8.293 6.854 7.146z"/>
+                            <path d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2zM9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5v2z"/>
+                        </svg>
+                    </div>
+                    <h1 class="display-1 fw-bold text-primary">404</h1>
+                    <h2 class="h4 mb-3">Page Not Found</h2>
+                    <p class="text-muted mb-4">
+                        The page you're looking for doesn't exist or has been moved. 
+                        It might have been removed, had its name changed, or is temporarily unavailable.
+                    </p>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-center mb-4">
+                        <a href="{{ url_for('home') }}" class="btn btn-primary btn-lg px-4">
+                            <i class="fa-solid fa-home me-2"></i>Go Home
+                        </a>
+                        <button onclick="window.history.back()" class="btn btn-outline-secondary btn-lg px-4">
+                            <i class="fa-solid fa-arrow-left me-2"></i>Go Back
+                        </button>
+                    </div>
+                    
+                    <div class="mt-4 pt-4 border-top">
+                        <h6 class="text-muted mb-3">Quick Links</h6>
+                        <div class="d-flex flex-wrap justify-content-center gap-2">
+                            {% if current_user.is_authenticated %}
+                                {% if current_user.role == 'student' %}
+                                    <a href="{{ url_for('student.dashboard') }}" class="btn btn-sm btn-outline-primary">Dashboard</a>
+                                    <a href="{{ url_for('student.jobs') }}" class="btn btn-sm btn-outline-primary">Browse Jobs</a>
+                                    <a href="{{ url_for('student.my_applications') }}" class="btn btn-sm btn-outline-primary">My Applications</a>
+                                {% elif current_user.role == 'company' %}
+                                    <a href="{{ url_for('company.dashboard') }}" class="btn btn-sm btn-outline-primary">Dashboard</a>
+                                    <a href="{{ url_for('company.create_job') }}" class="btn btn-sm btn-outline-primary">Post Job</a>
+                                    <a href="{{ url_for('company.applications') }}" class="btn btn-sm btn-outline-primary">Applications</a>
+                                {% elif current_user.role == 'admin' %}
+                                    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-sm btn-outline-primary">Dashboard</a>
+                                    <a href="{{ url_for('admin.students') }}" class="btn btn-sm btn-outline-primary">Students</a>
+                                    <a href="{{ url_for('admin.companies') }}" class="btn btn-sm btn-outline-primary">Companies</a>
+                                {% endif %}
+                            {% else %}
+                                <a href="{{ url_for('auth.login') }}" class="btn btn-sm btn-outline-primary">Login</a>
+                                <a href="{{ url_for('auth.register_student') }}" class="btn btn-sm btn-outline-primary">Register</a>
+                                <a href="{{ url_for('about') }}" class="btn btn-sm btn-outline-primary">About</a>
+                                <a href="{{ url_for('contact') }}" class="btn btn-sm btn-outline-primary">FAQ</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

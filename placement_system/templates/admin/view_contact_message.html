@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fa-solid fa-envelope"></i> Message Details</h5>
+                        {% if message.status == 'unread' %}
+                            <span class="badge bg-danger"><i class="fa-solid fa-circle"></i> Unread</span>
+                        {% elif message.status == 'read' %}
+                            <span class="badge bg-info"><i class="fa-solid fa-info-circle"></i>️ Read</span>
+                        {% elif message.status == 'replied' %}
+                            <span class="badge bg-success"><i class="fa-solid fa-check-circle"></i> Replied</span>
+                        {% elif message.status == 'archived' %}
+                            <span class="badge bg-secondary"><i class="fa-solid fa-box-archive"></i> Archived</span>
+                        {% else %}
+                            <span class="badge bg-dark"><i class="fa-solid fa-trash-can"></i> Recycle Bin</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <label class="text-muted small">From:</label>
+                        <p class="mb-2"><strong>{{ message.name }}</strong></p>
+                        <p class="mb-3"><a href="mailto:{{ message.email }}"><i class="fa-solid fa-envelope"></i> {{ message.email }}</a></p>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="text-muted small">Sent:</label>
+                        <p class="mb-0"><i class="fa-solid fa-calendar"></i> {{ message.created_at.strftime('%B %d, %Y at %H:%M') }}</p>
+                    </div>
+
+                    <hr>
+
+                    <div class="mb-4">
+                        <label class="text-muted small">Message:</label>
+                        <div class="bg-light p-3 rounded border">
+                            {{ message.message | safe }}
+                        </div>
+                    </div>
+
+                    {% if message.admin_notes %}
+                    <hr>
+                    <div class="mb-4">
+                        <label class="text-muted small">Admin Notes:</label>
+                        <div class="bg-light p-3 rounded border border-success">
+                            {{ message.admin_notes | safe }}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Actions Panel -->
+            <div class="card shadow-sm sticky-top" style="top: 80px;">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0"><i class="fa-solid fa-gear"></i> Actions</h6>
+                </div>
+                <div class="card-body">
+                    {% if message.status == 'deleted' %}
+                        <div class="alert alert-dark mb-3">
+                            <strong><i class="fa-solid fa-trash-can"></i> In Recycle Bin</strong>
+                            {% if message.deleted_at %}
+                                <small class="d-block mt-1">Will auto-delete after 30 days (deleted on {{ message.deleted_at.strftime('%B %d, %Y at %H:%M') }}).</small>
+                            {% endif %}
+                        </div>
+                        <form method="POST" action="{{ url_for('admin.restore_contact_message', message_id=message.id) }}" class="mb-3">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-primary w-100"><i class="fa-solid fa-arrow-rotate-left"></i> Restore</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('admin.hard_delete_contact_message', message_id=message.id) }}" onsubmit="return confirm('Permanently delete this message?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-danger w-100"><i class="fa-solid fa-trash"></i> Delete Permanently</button>
+                        </form>
+                    {% else %}
+                        {% if message.status != 'replied' %}
+                        <form method="POST" action="{{ url_for('admin.reply_contact_message', message_id=message.id) }}" class="mb-3">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <div class="mb-3">
+                                <label class="form-label">Add Notes/Reply</label>
+                                <textarea name="admin_notes" class="form-control" rows="4" placeholder="Add your notes or reply here..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-success w-100"><i class="fa-solid fa-check-circle"></i> Mark as Replied</button>
+                        </form>
+                        {% else %}
+                        <div class="alert alert-success mb-3">
+                            <strong><i class="fa-solid fa-check-circle"></i> Already Replied</strong>
+                            <small class="d-block mt-1">{{ message.replied_at.strftime('%B %d, %Y at %H:%M') }}</small>
+                        </div>
+                        {% endif %}
+
+                        {% if message.status == 'archived' %}
+                        <form method="POST" action="{{ url_for('admin.unarchive_contact_message', message_id=message.id) }}" class="mb-3">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-primary w-100"><i class="fa-solid fa-arrow-rotate-left"></i> Unarchive</button>
+                        </form>
+                        {% else %}
+                        <form method="POST" action="{{ url_for('admin.archive_contact_message', message_id=message.id) }}" class="mb-3">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-warning w-100"><i class="fa-solid fa-box-archive"></i> Archive</button>
+                        </form>
+                        {% endif %}
+
+                        <form method="POST" action="{{ url_for('admin.delete_contact_message', message_id=message.id) }}" 
+                              onsubmit="return confirm('Move this message to Recycle Bin?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-danger w-100"><i class="fa-solid fa-trash-can"></i> Move to Recycle Bin</button>
+                        </form>
+                    {% endif %}
+
+                    <hr class="my-3">
+
+                    <a href="{{ url_for('admin.contact_messages') }}" class="btn btn-secondary w-100">← Back to Messages</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

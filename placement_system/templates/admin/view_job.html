@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+    <div class="col-lg-10">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-4">
+                    <div>
+                        <h3 class="card-title mb-2">{{ job.title }}</h3>
+                        <h5 class="text-muted">{{ job.company.company_name }}</h5>
+                    </div>
+                    <div>
+                        {% if job.is_approved %}
+                            <span class="badge bg-success">Approved</span>
+                        {% else %}
+                            <span class="badge bg-warning">Pending Approval</span>
+                        {% endif %}
+                        {% if job.is_active %}
+                            <span class="badge bg-primary ms-1">Active</span>
+                        {% else %}
+                            <span class="badge bg-secondary ms-1">Inactive</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <hr>
+
+                <!-- Job Details Section -->
+                <div class="row g-3 mb-4">
+                    <div class="col-12">
+                        <h5 class="text-primary"><i class="fa-solid fa-clipboard-check"></i> Job Information</h5>
+                        <hr>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h6 class="text-muted small">Job Title</h6>
+                        <p><strong>{{ job.title }}</strong></p>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h6 class="text-muted small">Company</h6>
+                        <p><strong>{{ job.company.company_name }}</strong></p>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h6 class="text-muted small">Package (CTC)</h6>
+                        <p><strong>{{ job.package_ctc or 'Not specified' }}</strong></p>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h6 class="text-muted small">Job Type</h6>
+                        <p>{{ job.job_type or 'Full-time' }}</p>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h6 class="text-muted small">Posted On</h6>
+                        <p>{{ job.created_at.strftime('%d %B %Y') }}</p>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h6 class="text-muted small">Last Updated</h6>
+                        <p>{{ job.updated_at.strftime('%d %B %Y') if job.updated_at else 'N/A' }}</p>
+                    </div>
+                    
+                    <div class="col-12">
+                        <h6 class="text-muted small">Job Description</h6>
+                        <p class="text-justify">{{ job.description or 'No description provided' }}</p>
+                    </div>
+                </div>
+
+                <!-- Eligibility Criteria Section -->
+                <div class="row g-3 mb-4">
+                    <div class="col-12">
+                        <h5 class="text-primary"><i class="fa-solid fa-check-circle"></i> Eligibility Criteria</h5>
+                        <hr>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h6 class="text-muted small">Minimum CGPA</h6>
+                        <p><strong>{{ job.min_cgpa }}</strong></p>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h6 class="text-muted small">Eligible Degrees</h6>
+                        <p>{{ job.eligible_degrees or 'All degrees' }}</p>
+                    </div>
+                    
+                    <div class="col-md-12">
+                        <h6 class="text-muted small">Eligible Branches</h6>
+                        <p>{{ job.eligible_branches or 'All branches' }}</p>
+                    </div>
+                    
+                    <div class="col-md-12">
+                        <h6 class="text-muted small">Required Skills</h6>
+                        <p>{{ job.required_skills or 'No specific skills required' }}</p>
+                    </div>
+                    
+                    {% if job.min_skill_strength %}
+                    <div class="col-md-6">
+                        <h6 class="text-muted small">Minimum Skill Strength</h6>
+                        <p>{{ job.min_skill_strength }}%</p>
+                    </div>
+                    {% endif %}
+                    
+                    {% if job.max_backlogs is not none %}
+                    <div class="col-md-6">
+                        <h6 class="text-muted small">Maximum Backlogs Allowed</h6>
+                        <p>{{ job.max_backlogs }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    {% if job.min_percentage_10th %}
+                    <div class="col-md-6">
+                        <h6 class="text-muted small">Minimum 10th Percentage</h6>
+                        <p>{{ job.min_percentage_10th }}%</p>
+                    </div>
+                    {% endif %}
+                    
+                    {% if job.min_percentage_12th %}
+                    <div class="col-md-6">
+                        <h6 class="text-muted small">Minimum 12th Percentage</h6>
+                        <p>{{ job.min_percentage_12th }}%</p>
+                    </div>
+                    {% endif %}
+                    
+                    {% if job.eligible_years %}
+                    <div class="col-md-6">
+                        <h6 class="text-muted small">Eligible Years</h6>
+                        <p>{{ job.eligible_years }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    {% if job.graduation_year %}
+                    <div class="col-md-6">
+                        <h6 class="text-muted small">Graduation Year Required</h6>
+                        <p>{{ job.graduation_year }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Application Statistics -->
+                <div class="row g-3 mb-4">
+                    <div class="col-12">
+                        <h5 class="text-primary"><i class="fa-solid fa-chart-bar"></i> Application Statistics</h5>
+                        <hr>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6 class="text-muted small">Total Applications</h6>
+                                <h3 class="fw-bold">{{ job.applications.count() }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6 class="text-muted small">Shortlisted</h6>
+                                <h3 class="fw-bold text-info">{{ job.applications.filter_by(current_status='Shortlisted').count() }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6 class="text-muted small">Selected</h6>
+                                <h3 class="fw-bold text-success">{{ job.applications.filter_by(current_status='Selected').count() }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-flex gap-2 mt-4">
+                    <form method="POST" action="{{ url_for('admin.approve_job', job_id=job.id) }}" style="display:inline;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                        <button class="btn btn-success" {% if job.is_approved %}disabled{% endif %}>
+                            <i class="fa-solid fa-check"></i> {% if job.is_approved %}Already Approved{% else %}Approve Job{% endif %}
+                        </button>
+                    </form>
+                    
+                    <form method="POST" action="{{ url_for('admin.reject_job', job_id=job.id) }}" style="display:inline;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                        <button class="btn btn-danger">✗ Reject Job</button>
+                    </form>
+                    
+                    <a href="{{ url_for('admin.jobs') }}" class="btn btn-outline-secondary">← Back to Jobs</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

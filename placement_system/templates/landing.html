@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 hero-content">
+                <h1 class="hero-title animate-fade-in-up">
+                    NextStep Campus – <br>
+                    Automating Careers,<br>
+                    Empowering Futures
+                </h1>
+                <p class="hero-subtitle animate-fade-in-up">
+                    A smart career placement automation system connecting students, institutions, and recruiters seamlessly.
+                </p>
+                <div class="d-flex gap-3 flex-wrap animate-fade-in-up" style="animation-delay: 0.2s;">
+                    <a class="btn btn-light btn-lg fw-bold shadow-lg" href="{{ url_for('auth.login') }}">
+                        <i class="fa-solid fa-arrow-right me-2"></i>Get Started
+                    </a>
+                    <a class="btn btn-warning btn-lg fw-bold" href="{{ url_for('tutorial') }}">
+                        <i class="fa-solid fa-book-open me-2"></i>First Time? Tutorial
+                    </a>
+                    <a class="btn btn-outline-light btn-lg fw-bold" href="{{ url_for('about') }}">
+                        <i class="fa-solid fa-info-circle me-2"></i>Learn More
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center animate-fade-in-up" style="animation-delay: 0.3s;">
+                <i class="fa-solid fa-rocket text-white" style="font-size: 8rem; opacity: 0.9; filter: drop-shadow(0 10px 30px rgba(0,0,0,0.2));"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="mb-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="stat-card animate-fade-in-up">
+                    <i class="fa-solid fa-users text-primary" style="font-size: 3rem; margin-bottom: 1rem; display: block;"></i>
+                    <div class="value text-primary">{{ stats.students }}</div>
+                    <div class="label">Students Registered</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card animate-fade-in-up" style="animation-delay: 0.1s;">
+                    <i class="fa-solid fa-building text-info" style="font-size: 3rem; margin-bottom: 1rem; display: block;"></i>
+                    <div class="value text-info">{{ stats.companies }}</div>
+                    <div class="label">Partner Companies</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card animate-fade-in-up" style="animation-delay: 0.2s;">
+                    <i class="fa-solid fa-briefcase text-success" style="font-size: 3rem; margin-bottom: 1rem; display: block;"></i>
+                    <div class="value text-success">{{ stats.jobs }}</div>
+                    <div class="label">Opportunities Posted</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="mb-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold mb-3 text-gradient-primary">How It Works</h2>
+            <p class="lead text-muted">Streamline your placement process with our intelligent automation platform</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card animate-fade-in-up">
+                    <div class="feature-card-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <i class="fa-solid fa-lightbulb" style="font-size: 3.5rem; margin-bottom: 1rem; display: block;"></i>
+                        <h4>Skill Profiling</h4>
+                    </div>
+                    <div class="feature-card-body">
+                        <p class="text-muted mb-0">Build rich profiles with academic details, skill tags, and resume intelligence to unlock relevant opportunities.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card animate-fade-in-up" style="animation-delay: 0.1s;">
+                    <div class="feature-card-header" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                        <i class="fa-solid fa-bolt" style="font-size: 3.5rem; margin-bottom: 1rem; display: block;"></i>
+                        <h4>Smart Matching</h4>
+                    </div>
+                    <div class="feature-card-body">
+                        <p class="text-muted mb-0">AI‑assisted matching ranks candidates against requirements to boost recruiter efficiency and student outcomes.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card animate-fade-in-up" style="animation-delay: 0.2s;">
+                    <div class="feature-card-header" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                        <i class="fa-solid fa-check-circle" style="font-size: 3.5rem; margin-bottom: 1rem; display: block;"></i>
+                        <h4>Auto Shortlisting</h4>
+                    </div>
+                    <div class="feature-card-body">
+                        <p class="text-muted mb-0">Streamline screening and selection with rules, workflows, and status pipelines that save time.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card animate-fade-in-up" style="animation-delay: 0.3s;">
+                    <div class="feature-card-header" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                        <i class="fa-solid fa-chart-line" style="font-size: 3.5rem; margin-bottom: 1rem; display: block;"></i>
+                        <h4>Analytics</h4>
+                    </div>
+                    <div class="feature-card-body">
+                        <p class="text-muted mb-0">Track conversion, hiring trends, and outcomes with dashboards for admins and recruiters.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Why Choose Section -->
+<section class="mb-5" style="background: var(--gray-100); padding: 4rem 0; border-radius: 2rem;">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold mb-3 text-gradient-primary">Why Choose NextStep Campus</h2>
+            <p class="lead text-muted">Experience the future of campus recruitment</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 border-0 shadow-sm animate-fade-in-up">
+                    <div class="card-body text-center p-4">
+                        <i class="fa-solid fa-robot text-primary" style="font-size: 3rem; margin-bottom: 1rem; display: block;"></i>
+                        <h5 class="fw-bold mb-3">Automation</h5>
+                        <p class="text-muted small mb-0">Automated workflows remove manual steps, reduce errors, and accelerate outcomes.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 border-0 shadow-sm animate-fade-in-up" style="animation-delay: 0.1s;">
+                    <div class="card-body text-center p-4">
+                        <i class="fa-solid fa-compass text-info" style="font-size: 3rem; margin-bottom: 1rem; display: block;"></i>
+                        <h5 class="fw-bold mb-3">Role-Based Dashboards</h5>
+                        <p class="text-muted small mb-0">Tailored experiences for students, recruiters, and admins with focused KPIs.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 border-0 shadow-sm animate-fade-in-up" style="animation-delay: 0.2s;">
+                    <div class="card-body text-center p-4">
+                        <i class="fa-solid fa-file-alt text-success" style="font-size: 3rem; margin-bottom: 1rem; display: block;"></i>
+                        <h5 class="fw-bold mb-3">Resume Intelligence</h5>
+                        <p class="text-muted small mb-0">Rich profiles, skills, and resume context drive better matching.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="card h-100 border-0 shadow-sm animate-fade-in-up" style="animation-delay: 0.3s;">
+                    <div class="card-body text-center p-4">
+                        <i class="fa-solid fa-shield-alt text-warning" style="font-size: 3rem; margin-bottom: 1rem; display: block;"></i>
+                        <h5 class="fw-bold mb-3">Secure Platform</h5>
+                        <p class="text-muted small mb-0">Backed by RBAC and best practices to safeguard data as you grow.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="hero-section mb-5" style="padding: 4rem 0;">
+    <div class="container text-center">
+        <h3 class="fw-bold mb-4" style="font-size: 2.5rem;">Ready to transform your placement process?</h3>
+        <p class="lead mb-4" style="opacity: 0.95;">Join hundreds of institutions using our advanced placement management system</p>
+        <div class="d-flex gap-3 justify-content-center flex-wrap">
+            <a class="btn btn-light btn-lg fw-bold shadow-lg" href="{{ url_for('auth.login') }}">
+                <i class="fa-solid fa-building me-2"></i>Recruiter Login
+            </a>
+            <a class="btn btn-outline-light btn-lg fw-bold" href="{{ url_for('auth.login') }}">
+                <i class="fa-solid fa-user me-2"></i>Student Login
+            </a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

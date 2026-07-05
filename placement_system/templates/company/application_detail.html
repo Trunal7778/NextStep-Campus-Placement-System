@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Application Detail{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h3 class="mb-0">Application Details</h3>
+      <p class="text-muted mb-0">Review the candidate information and take actions.</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="{{ url_for('company.applications') }}">Back to Applications</a>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-8">
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+          <h5 class="mb-3">Student</h5>
+          <div class="mb-2"><strong>Name:</strong> {{ user.name if user else 'N/A' }}</div>
+          <div class="mb-2"><strong>Email:</strong> {{ user.email if user else 'N/A' }}</div>
+          <div class="mb-2"><strong>Program Type:</strong> {% if student and student.is_integrated_course() %}<span class="badge bg-info text-dark">Integrated (UG + PG)</span>{% else %}<span class="badge bg-secondary">Standard</span>{% endif %}</div>
+          <div class="mb-2"><strong>Graduation (UG):</strong> {{ student.graduation_summary() if student else 'N/A' }} — {{ student.graduation_status_text() if student else 'N/A' }}</div>
+          <div class="mb-2"><strong>Post Graduation:</strong> {{ student.post_graduation_summary() if student else 'N/A' }} — {{ student.post_graduation_status_text() if student else 'N/A' }}</div>
+          <div class="mb-2"><strong>Year/Semester:</strong> {{ student.semester_hint() if student else 'N/A' }}</div>
+          <div class="mb-2"><strong>Branch:</strong> {{ student.branch if student else 'N/A' }}</div>
+          <div class="mb-2"><strong>CGPA:</strong> {{ student.cgpa if student else 'N/A' }}</div>
+          <div class="mb-2"><strong>Skills:</strong> {{ student.skills or 'N/A' if student else 'N/A' }}</div>
+          <div class="mb-2"><strong>Soft Skills:</strong> {{ student.soft_skills or 'N/A' if student else 'N/A' }}</div>
+          <div class="mb-2"><strong>Applied on:</strong> {{ application.applied_at.strftime('%b %d, %Y') }}</div>
+          <div class="mb-3"><strong>Status:</strong> {{ application.current_status }}</div>
+          {% set resume_file = student.resume_filename if student else None %}
+          {% if resume_file %}
+          <a class="btn btn-primary" href="{{ url_for('download_resume', application_id=application.id) }}" target="_blank" rel="noopener">View Resume</a>
+          {% else %}
+          <button class="btn btn-secondary" disabled>No resume uploaded</button>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card shadow-sm border-0 mt-3">
+        <div class="card-body">
+          <h5 class="mb-3">Actions</h5>
+          <div class="d-flex flex-wrap gap-2">
+            <form method="POST" action="{{ url_for('company.update_application_status', application_id=application.id) }}" class="d-flex gap-2">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <select name="status" class="form-select form-select-sm" required>
+                <option value="Shortlisted">Shortlist</option>
+                <option value="Interview Scheduled">Schedule Interview</option>
+                <option value="Selected">Select</option>
+                <option value="Rejected">Reject</option>
+              </select>
+              <button class="btn btn-success btn-sm">Update</button>
+            </form>
+            <form method="POST" action="{{ url_for('company.schedule_interview', application_id=application.id) }}" class="d-flex flex-column gap-2">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <div class="d-flex gap-2">
+                <input type="datetime-local" name="interview_date" class="form-control form-control-sm" required placeholder="Date & Time" />
+                <input type="text" name="interview_location" class="form-control form-control-sm" required placeholder="Location/Link" />
+                <input type="text" name="interviewer_name" class="form-control form-control-sm" required placeholder="Interviewer Name" />
+              </div>
+              <button class="btn btn-outline-primary btn-sm">Schedule Interview</button>
+            </form>
+            <form method="POST" action="{{ url_for('company.reject_application', application_id=application.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button class="btn btn-outline-danger btn-sm">Reject</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+          <h5 class="mb-3">Timeline</h5>
+          <div id="timeline" class="small text-muted">Loading timeline...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Fetch timeline on load
+  fetch("{{ url_for('company.application_timeline', application_id=application.id) }}")
+    .then(r => r.json())
+    .then(data => {
+      if (!data.success) return;
+      const container = document.getElementById('timeline');
+      if (!data.timeline || data.timeline.length === 0) {
+        container.textContent = 'No history yet.';
+        return;
+      }
+      const items = data.timeline.map(item => {
+        let text = `<div class="mb-2"><strong>${item.status}</strong><br><small>${item.changed_at}</small>`;
+        if (item.notes) text += `<br><em>${item.notes}</em>`;
+        if (item.interview_date) {
+            text += `<div class="mt-1"><strong>Interview:</strong> ${item.interview_date} — ${item.interview_location || 'TBD'}`;
+            if (item.interviewer_name) text += ` (Interviewer: ${item.interviewer_name})`;
+            text += `</div>`;
+        }
+        if (item.feedback) text += `<div class="mt-1"><strong>Feedback:</strong> ${item.feedback}</div>`;
+        text += `</div>`;
+        return text;
+      });
+      container.innerHTML = items.join('');
+    })
+    .catch(() => {
+      const container = document.getElementById('timeline');
+      if (container) container.textContent = 'Failed to load timeline.';
+    });
+</script>
+{% endblock %}

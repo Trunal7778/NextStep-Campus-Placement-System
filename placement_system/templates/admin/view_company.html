@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h4 class="card-title mb-3">{{ company.company_name }}</h4>
+                
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <h6 class="text-muted small">Email</h6>
+                        <p>{{ user.email }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted small">Status</h6>
+                        <p>
+                            {% if company.status == 'approved' %}
+                                <span class="badge bg-success">Approved</span>
+                            {% elif company.status == 'rejected' %}
+                                <span class="badge bg-danger">Rejected</span>
+                            {% else %}
+                                <span class="badge bg-warning">Pending</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    
+                    <!-- Authorization Information Section -->
+                    <div class="col-12">
+                        <h6 class="text-primary mt-2 mb-2">Authorization Information</h6>
+                        <hr>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h6 class="text-muted small">Registration ID</h6>
+                        <p>
+                            {% if company.registration_id %}
+                                <strong class="text-dark">{{ company.registration_id }}</strong>
+                                <br>
+                                <small class="text-muted">GST/VAT/EIN or other registration number</small>
+                            {% else %}
+                                <span class="text-danger"><i class="fa-solid fa-xmark"></i> Not Provided</span>
+                                <br>
+                                <small class="text-muted">Company has not provided registration ID</small>
+                            {% endif %}
+                        </p>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h6 class="text-muted small">Domain Verified</h6>
+                        <p>
+                            {% if company.domain_verified %}
+                                <span class="badge bg-success"><i class="fa-solid fa-check-circle"></i> Verified</span>
+                                <br>
+                                <small class="text-muted">Admin has verified this company's registration</small>
+                            {% else %}
+                                <span class="badge bg-warning"><i class="fa-solid fa-exclamation-triangle"></i>️ Not Verified</span>
+                                <br>
+                                <small class="text-muted">Awaiting admin verification - verify registration ID and website</small>
+                            {% endif %}
+                        </p>
+                        {% if not company.domain_verified %}
+                        <form method="POST" action="{{ url_for('admin.verify_company_domain', user_id=user.id) }}" style="display:inline;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                            <button class="btn btn-sm btn-success mt-1" type="submit">
+                                <i class="fa-solid fa-check"></i> Mark as Verified
+                            </button>
+                        </form>
+                        {% else %}
+                        <form method="POST" action="{{ url_for('admin.unverify_company_domain', user_id=user.id) }}" style="display:inline;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                            <button class="btn btn-sm btn-outline-secondary mt-1" type="submit">
+                                ✗ Remove Verification
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h6 class="text-muted small">User Account Status</h6>
+                        <p>
+                            {% if user.approved %}
+                                <span class="badge bg-success">Approved</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Not Approved</span>
+                            {% endif %}
+                            {% if user.is_active %}
+                                <span class="badge bg-info">Active</span>
+                            {% else %}
+                                <span class="badge bg-dark">Inactive</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h6 class="text-muted small">Contact Person Email</h6>
+                        <p>{{ company.contact_person_email or 'N/A' }}</p>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h6 class="text-muted small">Phone</h6>
+                        <p>{{ company.phone or 'N/A' }}</p>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h6 class="text-muted small">Company Type</h6>
+                        <p>{{ company.company_type or 'N/A' }}</p>
+                    </div>
+                    
+                    <!-- Company Details Section -->
+                    <div class="col-12">
+                        <h6 class="text-primary mt-3 mb-2">Company Details</h6>
+                        <hr>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <h6 class="text-muted small">Industry</h6>
+                        <p>{{ company.industry or 'N/A' }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted small">Headquarters Country</h6>
+                        <p>{{ company.hq_country or 'N/A' }}</p>
+                    </div>
+                    
+                    <div class="col-md-12">
+                        <h6 class="text-muted small">Complete Address</h6>
+                        <p>{{ company.get_full_address() }}</p>
+                    </div>
+                    <div class="col-md-12">
+                        <h6 class="text-muted small">Website</h6>
+                        <p>
+                            {% if company.website %}
+                                <a href="{{ company.website }}" target="_blank">{{ company.website }}</a>
+                            {% else %}
+                                N/A
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-12">
+                        <h6 class="text-muted small">About</h6>
+                        <p>{{ company.description or 'No description provided' }}</p>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    {% if not user.approved %}
+                    <form method="POST" action="{{ url_for('admin.approve_company', user_id=user.id) }}" style="display:inline;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                        <button class="btn btn-success">Approve</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('admin.reject_company', user_id=user.id) }}" style="display:inline;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                        <button class="btn btn-outline-danger">Reject</button>
+                    </form>
+                    {% endif %}
+                    <a href="{{ url_for('admin.companies') }}" class="btn btn-outline-secondary">Back</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

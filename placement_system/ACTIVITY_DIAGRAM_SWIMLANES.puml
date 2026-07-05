@@ -1,0 +1,180 @@
+@startuml PlacementSystem_Activity_Swimlanes
+!define STUDENT_COLOR #E3F2FD
+!define ADMIN_COLOR #FFF3E0
+!define COMPANY_COLOR #F3E5F5
+!define SYSTEM_COLOR #E8F5E9
+
+skinparam activity {
+    BorderColor #1a5490
+    ArrowColor #1a5490
+    FontColor #333333
+    FontSize 8
+}
+
+skinparam swimlane {
+    BorderColor #1a5490
+    BackgroundColor #F5F5F5
+    FontColor #1a5490
+    FontStyle bold
+}
+
+skinparam decision {
+    BackgroundColor #FFFACD
+    BorderColor #FF6B6B
+}
+
+skinparam note {
+    BackgroundColor #F0F0F0
+    BorderColor #1a5490
+}
+
+title Placement System - Activity Diagram with Swimlanes
+
+start
+
+|Student|
+:Register Account;
+:Create Student Profile;
+:Add Skills & Experience;
+:Upload Resume;
+:Validate Profile;
+if (Profile Complete?) then (No)
+    :Update Profile;
+    backward :Validate Profile;
+else (Yes)
+    :Browse Available Jobs;
+endif
+
+|Admin|
+:Approve Student Account;
+if (Account Approved?) then (No)
+    :Reject Account;
+    |Student|
+    :End Process;
+    stop
+else (Yes)
+    |Admin|
+    :Allow Access;
+endif
+
+|Company|
+:Post Job Opening;
+:Define Job Requirements;
+:Set Eligibility Criteria;
+:Submit Job For Approval;
+
+|Admin|
+:Review Job Posting;
+if (Job Valid?) then (No)
+    :Request Modifications;
+    |Company|
+    backward :Update Job Requirements;
+else (Yes)
+    |Admin|
+    :Approve Job;
+    |Student|
+    :View Job Details;
+endif
+
+|System|
+:Check Student Eligibility;
+if (Eligible?) then (No)
+    :Show Ineligible Message;
+    |Student|
+    :Browse Available Jobs;
+else (Yes)
+    |System|
+    :Proceed;
+    |Student|
+    :Apply for Job;
+    :Submit Application;
+    :Add Cover Letter;
+    :Confirm Submission;
+endif
+
+|System|
+:Record Application Status;
+:Send Notification to Company;
+
+|Company|
+:Review Applications;
+:Screen Resumes;
+if (Shortlist Candidate?) then (No)
+    :Send Rejection;
+    |System|
+    :Update Status;
+    |Student|
+    :Receive Rejection;
+    :Browse Available Jobs;
+else (Yes)
+    |Company|
+    :Schedule Interview;
+    |System|
+    :Record Interview Details;
+    :Send Interview Notification;
+    |Student|
+    :Receive Interview Schedule;
+    if (Can Attend?) then (No)
+        :Withdraw Application;
+        |System|
+        :Update Application Status;
+    else (Yes)
+        |Student|
+        :Attend Interview;
+        |Company|
+        :Conduct Interview;
+        :Record Feedback;
+        if (Candidate Selected?) then (No)
+            :Schedule Next Round;
+            |Student|
+            :Await Next Round;
+            backward :Attend Interview;
+        else (Yes)
+            |Company|
+            :Generate Offer Letter;
+            |System|
+            :Create Offer Record;
+            :Send Offer to Student;
+            |Student|
+            :Review Offer Details;
+            if (Accept Offer?) then (No)
+                :Reject Offer;
+                :Browse Available Jobs;
+            else (Yes)
+                :Accept Offer;
+                |System|
+                :Create Placement Record;
+                :Update Student Status to Placed;
+                :Generate Official Documents;
+                :Send Placement Confirmation;
+                |Student|
+                :Download Offer Letter;
+                :Complete Onboarding;
+                :Placement Successful;
+            endif
+        endif
+    endif
+endif
+
+|Admin|
+:Monitor System;
+:View Dashboard;
+:View Analytics;
+if (Generate Report?) then (Yes)
+    :Export Data;
+    :Archive Report;
+else (No)
+    backward :View Dashboard;
+endif
+
+stop
+
+note right
+  Swimlanes:
+  - **Student**: Profile, Application, Interview, Placement
+  - **Company**: Job Posting, Screening, Interview, Offer
+  - **Admin**: Account/Job Approval, Monitoring, Reporting
+  - **System**: Eligibility, Status, Notifications, Records
+end note
+
+@enduml

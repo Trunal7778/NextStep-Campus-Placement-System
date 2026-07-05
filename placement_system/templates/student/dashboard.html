@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Header Section -->
+<div class="hero-section mb-4" style="padding: 2rem;">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center">
+        <div class="mb-3 mb-md-0">
+            <h2 class="mb-2 fw-bold">Welcome, {{ current_user.name }}! <i class="fa-solid fa-thumbs-up"></i></h2>
+            <p class="mb-0" style="opacity: 0.95;">Track your applications and find the perfect job match</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-outline-light fw-bold" href="{{ url_for('student.manage_skills') }}">
+                <i class="fa-solid fa-bullseye me-2"></i>Manage Skills
+            </a>
+            <a class="btn btn-light fw-bold shadow-lg" href="{{ url_for('student.profile') }}">
+                <i class="fa-solid fa-pencil-alt me-2"></i>Edit Profile
+            </a>
+        </div>
+    </div>
+    <div class="mt-3">
+        <div class="d-inline-flex align-items-center bg-white text-dark px-4 py-2 rounded-lg shadow-sm">
+            <span class="me-2 fw-bold">Profile Completeness:</span>
+            <span class="badge bg-success">{{ profile_completion }}%</span>
+        </div>
+    </div>
+</div>
+
+{% if not current_user.approved %}
+    <div class="alert alert-warning alert-dismissible fade show animate-fade-in-up" role="alert">
+        <i class="fa-solid fa-clock me-2"></i>
+        <strong>Pending Approval</strong> Your account is pending approval from the placement office. You'll be able to apply for jobs once approved.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+{% elif not current_user.is_active %}
+    <div class="alert alert-danger alert-dismissible fade show animate-fade-in-up" role="alert">
+        <i class="fa-solid fa-times-circle me-2"></i>
+        <strong>Account Inactive</strong> Your account has been deactivated. Please contact the placement office for assistance.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+{% endif %}
+
+<!-- KPIs -->
+{% set ns = namespace(interviews=0) %}
+{% for a in applications %}
+    {% if a.has_interview() %}{% set ns.interviews = ns.interviews + 1 %}{% endif %}
+{% endfor %}
+<div class="row g-4 mb-4">
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card animate-fade-in-up">
+            <i class="fa-solid fa-file-alt text-primary" style="font-size: 2.5rem; margin-bottom: 1rem; display: block;"></i>
+            <div class="value text-primary">{{ applications|length }}</div>
+            <div class="label">Applied Jobs</div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card animate-fade-in-up" style="animation-delay: 0.1s;">
+            <i class="fa-solid fa-bullseye text-success" style="font-size: 2.5rem; margin-bottom: 1rem; display: block;"></i>
+            <div class="value text-success">{{ eligible_jobs|length }}</div>
+            <div class="label">Eligible Jobs</div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card animate-fade-in-up" style="animation-delay: 0.2s;">
+            <i class="fa-solid fa-phone text-info" style="font-size: 2.5rem; margin-bottom: 1rem; display: block;"></i>
+            <div class="value text-info">{{ ns.interviews }}</div>
+            <div class="label">Interview Calls</div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card animate-fade-in-up" style="animation-delay: 0.3s;">
+            <i class="fa-solid fa-check-circle text-warning" style="font-size: 2.5rem; margin-bottom: 1rem; display: block;"></i>
+            <div class="value text-warning">{{ profile.placement_status or 'Not Placed' }}</div>
+            <div class="label">Placement Status</div>
+        </div>
+    </div>
+</div>
+
+<!-- Profile Completion -->
+{% set completion = profile_completion %}
+<div class="card mb-4 animate-fade-in-up">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="mb-0 fw-bold">Profile Completion</h6>
+            <span class="badge bg-primary">{{ completion }}%</span>
+        </div>
+        <div class="progress">
+            <div class="progress-bar" role="progressbar" style="width: {{ completion }}%" aria-valuenow="{{ completion }}" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Profile Card -->
+    <div class="col-lg-4">
+        <div class="card h-100 animate-fade-in-up">
+            <div class="card-gradient-header">
+                <h5 class="fw-bold mb-0"><i class="fa-solid fa-user-circle me-2"></i>Your Profile</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong class="text-muted small">Name:</strong>
+                    <p class="mb-0">{{ current_user.name }}</p>
+                </div>
+                <div class="mb-3">
+                    <strong class="text-muted small">Email:</strong>
+                    <p class="mb-0">{{ current_user.email }}</p>
+                </div>
+                <div class="mb-3">
+                    <strong class="text-muted small">Status:</strong>
+                    <div class="mt-1">
+                        {% if current_user.approved %}
+                            <span class="badge bg-success">Approved</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">Pending</span>
+                        {% endif %}
+                        {% if current_user.is_active %}
+                            <span class="badge bg-primary ms-1">Active</span>
+                        {% else %}
+                            <span class="badge bg-secondary ms-1">Inactive</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <strong class="text-muted small">Branch:</strong>
+                    <p class="mb-0">{{ profile.branch }}</p>
+                </div>
+                <div class="mb-3">
+                    <strong class="text-muted small">Year:</strong>
+                    <p class="mb-0">{{ profile.year }}</p>
+                </div>
+                <div class="mb-3">
+                    <strong class="text-muted small">CGPA:</strong>
+                    <p class="mb-0"><span class="text-success fw-bold fs-5">{{ profile.cgpa }}</span></p>
+                </div>
+                
+                {% if profile.street_address or profile.city or profile.state_province or profile.postal_code %}
+                <hr class="my-3">
+                <div class="mb-3">
+                    <strong class="text-muted small"><i class="fa-solid fa-map-marker-alt me-1"></i>Address:</strong>
+                    <p class="mb-0 text-muted small">
+                        {% if profile.street_address %}{{ profile.street_address }}<br>{% endif %}
+                        {% if profile.city %}{{ profile.city }}{% if profile.state_province %}, {{ profile.state_province }}{% endif %}<br>{% endif %}
+                        {% if profile.postal_code %}{{ profile.postal_code }}<br>{% endif %}
+                        {% if profile.country %}{{ profile.country }}{% endif %}
+                    </p>
+                </div>
+                {% endif %}
+                
+                <div class="d-grid gap-2 mt-4">
+                    {% if profile.resume_filename %}
+                        <a class="btn btn-primary btn-sm" href="{{ url_for('download_my_resume', filename=profile.resume_filename) }}">
+                            <i class="fa-solid fa-download me-2"></i>View Resume
+                        </a>
+                    {% else %}
+                        <a class="btn btn-outline-primary btn-sm" href="{{ url_for('student.profile') }}">
+                            <i class="fa-solid fa-upload me-2"></i>Upload Resume
+                        </a>
+                    {% endif %}
+                    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('student.profile') }}">
+                        <i class="fa-solid fa-pencil-alt me-2"></i>Edit Profile
+                    </a>
+                </div>
+                
+                <!-- Top Skills Section -->
+                <hr class="my-4">
+                <h6 class="fw-bold mb-3"><i class="fa-solid fa-bullseye me-2"></i>Top Skills</h6>
+                {% set top_skills = profile.get_top_skills(3) %}
+                {% if top_skills %}
+                    {% for student_skill in top_skills %}
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <small class="fw-bold">{{ student_skill.skill.name }}</small>
+                            <span class="badge bg-{{ student_skill.get_strength_color() }}">{{ student_skill.skill_strength_score }}</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-{{ student_skill.get_strength_color() }}" 
+                                 style="width: {{ student_skill.skill_strength_score }}%"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    <a class="btn btn-outline-success btn-sm w-100 mt-2" href="{{ url_for('student.manage_skills') }}">
+                        View All Skills
+                    </a>
+                {% else %}
+                    <p class="text-muted small text-center mb-3">No skills added yet</p>
+                    <a class="btn btn-success btn-sm w-100" href="{{ url_for('student.manage_skills') }}">
+                        <i class="fa-solid fa-plus-circle me-2"></i>Add Skills
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Eligible Jobs Card -->
+    <div class="col-lg-8">
+        <div class="card h-100 animate-fade-in-up" style="animation-delay: 0.1s;">
+            <div class="card-gradient-header" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <h5 class="fw-bold mb-0"><i class="bi bi-briefcase me-2"></i>Eligible Job Opportunities ({{ eligible_jobs|length }})</h5>
+            </div>
+            <div class="card-body">
+                {% if eligible_jobs %}
+                    <div class="row g-3">
+                        {% for job in eligible_jobs %}
+                            <div class="col-12">
+                                <div class="card border-start border-4 border-primary">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start mb-3">
+                                            <div class="flex-grow-1">
+                                                <h6 class="fw-bold mb-1">{{ job.title }}</h6>
+                                                <p class="text-muted small mb-2"><i class="fa-solid fa-building me-1"></i>{{ job.company.company_name }}</p>
+                                            </div>
+                                            <form method="POST" action="{{ url_for('student.apply_job', job_id=job.id) }}" style="display: inline;">
+                                                <button class="btn btn-success btn-sm">
+                                                    <i class="fa-solid fa-paper-plane me-1"></i>Apply
+                                                </button>
+                                            </form>
+                                        </div>
+                                        <div class="d-flex flex-wrap gap-2">
+                                            <span class="badge bg-light text-dark"><i class="fa-solid fa-award me-1"></i>Min CGPA: {{ job.min_cgpa }}</span>
+                                            <span class="badge bg-light text-dark"><i class="fa-solid fa-tags me-1"></i>{{ job.required_skills[:50] }}...</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fa-solid fa-map-pin text-muted" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5; display: block;"></i>
+                        <p class="text-muted mb-0">No eligible jobs yet. Update your profile to find more opportunities!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Applications Section -->
+<div class="row g-4 mt-2">
+    <div class="col-lg-12">
+        <div class="card animate-fade-in-up" style="animation-delay: 0.2s;">
+            <div class="card-gradient-header" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <h5 class="fw-bold mb-0"><i class="fa-solid fa-file-alt me-2"></i>Your Applications ({{ applications|length }})</h5>
+            </div>
+            <div class="card-body">
+                {% if applications %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Job Title</th>
+                                    <th>Company</th>
+                                    <th>Applied</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for app in applications %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ app.job.title }}</strong>
+                                        </td>
+                                        <td>{{ app.job.company.company_name }}</td>
+                                        <td><small class="text-muted">{{ (app.applied_at or app.created_at).strftime('%d %b %Y') }}</small></td>
+                                        <td>
+                                            <span class="badge bg-{{ app.get_status_color() }}">{{ app.current_status or app.status }}</span>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fa-solid fa-inbox text-muted" style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5; display: block;"></i>
+                        <p class="text-muted mb-0">You haven't applied to any jobs yet. Check eligible opportunities above!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
