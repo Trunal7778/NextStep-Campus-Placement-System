@@ -76,6 +76,17 @@ def setup_logging(app):
     - Resource access attempts
     - Security decorator decisions
     """
+    if os.environ.get('VERCEL') == '1':
+        # Log to stdout on Vercel
+        logging.basicConfig(level=logging.WARNING)
+        security_logger = logging.getLogger('security')
+        security_logger.setLevel(logging.INFO)
+        if not security_logger.handlers:
+            stream_handler = logging.StreamHandler()
+            stream_handler.setFormatter(logging.Formatter('[SECURITY] %(levelname)s | %(message)s'))
+            security_logger.addHandler(stream_handler)
+        return
+
     # Create logs directory
     log_dir = os.path.join(os.path.dirname(app.instance_path), 'logs')
     os.makedirs(log_dir, exist_ok=True)
@@ -127,10 +138,15 @@ def create_app(config_name=None):
         Configured Flask application instance
     """
     # Create Flask app
+    extra_kwargs = {}
+    if os.environ.get('VERCEL') == '1':
+        extra_kwargs['instance_path'] = os.path.abspath('/tmp')
+        
     app = Flask(
         __name__,
         template_folder='../templates',
-        static_folder='../static'
+        static_folder='../static',
+        **extra_kwargs
     )
     
     # Load configuration

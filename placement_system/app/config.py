@@ -17,12 +17,19 @@ class Config:
     SECRET_KEY = os.environ.get('SECRET_KEY', 'dev-secret-key-change-in-production')
     
     # Database
-    # Use instance folder for SQLite database
-    _INSTANCE_FOLDER = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'instance')
-    SQLALCHEMY_DATABASE_URI = os.environ.get(
-        'DATABASE_URL', 
-        f'sqlite:///{os.path.join(_INSTANCE_FOLDER, "placement.db")}'
-    )
+    # Use instance folder for SQLite database (or /tmp on Vercel)
+    if os.environ.get('VERCEL') == '1':
+        _INSTANCE_FOLDER = '/tmp'
+        SQLALCHEMY_DATABASE_URI = os.environ.get(
+            'DATABASE_URL', 
+            'sqlite:////tmp/placement.db'
+        )
+    else:
+        _INSTANCE_FOLDER = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'instance')
+        SQLALCHEMY_DATABASE_URI = os.environ.get(
+            'DATABASE_URL', 
+            f'sqlite:///{os.path.join(_INSTANCE_FOLDER, "placement.db")}'
+        )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {
         'pool_pre_ping': True,
@@ -33,7 +40,10 @@ class Config:
     MAX_CONTENT_LENGTH = int(os.environ.get('MAX_CONTENT_LENGTH', 5 * 1024 * 1024))  # 5MB default
     # Get the root project directory (two levels up from app/config.py: app -> placement_system)
     _PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
-    UPLOAD_FOLDER = os.environ.get('UPLOAD_FOLDER') or os.path.join(_PROJECT_ROOT, 'instance', 'resumes')
+    if os.environ.get('VERCEL') == '1':
+        UPLOAD_FOLDER = os.environ.get('UPLOAD_FOLDER') or '/tmp/resumes'
+    else:
+        UPLOAD_FOLDER = os.environ.get('UPLOAD_FOLDER') or os.path.join(_PROJECT_ROOT, 'instance', 'resumes')
     # Allow common resume formats
     ALLOWED_EXTENSIONS = {'pdf', 'doc', 'docx'}
     
