@@ -1,8 +1,8 @@
 import sys
 import os
 
-# Add the placement_system directory to the Python path
-sys.path.append(os.path.join(os.path.dirname(__file__), 'placement_system'))
+# Add the placement_system directory to the Python path at the beginning
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'placement_system'))
 
 from app import create_app
 

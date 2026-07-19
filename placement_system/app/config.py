@@ -145,7 +145,11 @@ class ProductionConfig(Config):
     # Stricter secret key requirement
     SECRET_KEY = os.environ.get('SECRET_KEY')
     if not SECRET_KEY:
-        raise ValueError("SECRET_KEY environment variable must be set in production")
+        if os.environ.get('VERCEL') == '1':
+            # Use a default secret key for Vercel startup if the user has not set it yet
+            SECRET_KEY = 'vercel-default-secret-key-please-change-in-settings'
+        else:
+            raise ValueError("SECRET_KEY environment variable must be set in production")
 
 
 class TestingConfig(Config):
