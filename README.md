@@ -2,14 +2,22 @@
 
 NextStep is a Flask-based campus placement management platform for students, companies, and administrators. It supports profile management, job posting, applications, interviews, analytics, and role-based access control.
 
-## Features
+<p align="center">
+  <a href="https://next-step-campus-placement-system.vercel.app/" target="_blank">
+    <img src="https://img.shields.io/badge/🌐_Live_Demo-Visit_Website-success?style=for-the-badge" alt="Live Demo">
+  </a>
+</p>
 
-- Student profile and resume management
-- Company registration, verification, and job posting
-- Online job applications and status tracking
-- Interview scheduling and application workflow management
-- Admin dashboard, audit logs, and reporting
-- Secure authentication and account protection
+---
+
+## ✨ Features
+
+- 🎓 Student profile and resume management
+- 🏢 Company registration, verification, and job posting
+- 📄 Online job applications and status tracking
+- 📅 Interview scheduling and application workflow management
+- 📊 Admin dashboard, audit logs, and reporting
+- 🔒 Secure authentication and account protection
 
 ## Tech Stack
 
